@@ -11,7 +11,7 @@ import {
   AlertCircle,
   RefreshCw,
   Zap,
-  Crown,
+  Wand2,
   Loader2,
   Check,
   Repeat,
@@ -508,7 +508,7 @@ const Cutfix: React.FC = () => {
                           : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
                       }`}
                     >
-                      <Crown className="w-5 h-5" />
+                      <Wand2 className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
@@ -672,7 +672,7 @@ const Cutfix: React.FC = () => {
                       {isProcessing ? (
                         <>
                           <Loader2 className="w-5 h-5 animate-spin" />
-                          <span>{getLoadingMessage()}</span>
+                          <span>{t.processingButton}</span>
                         </>
                       ) : (
                         <>
