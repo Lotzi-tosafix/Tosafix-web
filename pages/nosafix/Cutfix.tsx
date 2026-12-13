@@ -22,10 +22,13 @@ import { ToolRating } from '../../components/ToolRating';
 type Action = 'remove-bg' | 'trim-only';
 type QualityMode = 'fast' | 'pro';
 type CheckerTheme = 'light' | 'dark';
+type JobStage = 'idle' | 'queued' | 'processing' | 'downloading';
 
 const BACKEND_BASE_URL = 'https://lotzi-fix-remover.hf.space';
-const BACKEND_API_URL = `${BACKEND_BASE_URL}/api/remove-background`;
-const REQUEST_TIMEOUT_MS = 150_000; // 2.5 minutes (>= 120,000ms for Pro mode & cold starts)
+const BACKEND_ASYNC_API_URL = `${BACKEND_BASE_URL}/api/remove-background/async`;
+const POLL_INTERVAL_MS = 2000;
+const MAX_POLL_ATTEMPTS = 90; // 90 attempts * 2s = ~3 minutes safety limit
+const STEP_TIMEOUT_MS = 60_000;
 const MAX_FILE_SIZE_MB = 20;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
@@ -41,6 +44,7 @@ const Cutfix: React.FC = () => {
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [processedImageUrl, setProcessedImageUrl] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [jobStage, setJobStage] = useState<JobStage>('idle');
   const [elapsedOver10s, setElapsedOver10s] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [checkerTheme, setCheckerTheme] = useState<CheckerTheme>('light');
@@ -48,7 +52,20 @@ const Cutfix: React.FC = () => {
 
   const imageInputRef = useRef<HTMLInputElement>(null);
   const isProcessingRef = useRef<boolean>(false);
+  const isMountedRef = useRef<boolean>(true);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const pollTimerRef = useRef<number | null>(null);
+
+  const cancelActiveJob = useCallback(() => {
+    if (pollTimerRef.current !== null) {
+      window.clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+  }, []);
 
   const sendWarmupPing = useCallback(() => {
     try {
@@ -80,18 +97,22 @@ const Cutfix: React.FC = () => {
   }, [processedImageUrl]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
-      abortControllerRef.current?.abort();
+      isMountedRef.current = false;
+      cancelActiveJob();
     };
-  }, []);
+  }, [cancelActiveJob]);
 
   const resetUI = () => {
     if (isProcessingRef.current) return;
+    cancelActiveJob();
     if (imageInputRef.current) imageInputRef.current.value = '';
     setSelectedFile(null);
     setOriginalImageUrl(null);
     setProcessedImageUrl(null);
     setErrorMessage(null);
+    setJobStage('idle');
     setElapsedOver10s(false);
   };
 
@@ -222,6 +243,60 @@ const Cutfix: React.FC = () => {
     return t.serverError(response.status, response.statusText || 'Error');
   };
 
+  const waitWithAbort = (ms: number, signal: AbortSignal): Promise<void> =>
+    new Promise((resolve, reject) => {
+      if (signal.aborted) {
+        reject(new DOMException('Aborted', 'AbortError'));
+        return;
+      }
+      const onAbort = () => {
+        if (pollTimerRef.current !== null) {
+          window.clearTimeout(pollTimerRef.current);
+          pollTimerRef.current = null;
+        }
+        reject(new DOMException('Aborted', 'AbortError'));
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      pollTimerRef.current = window.setTimeout(() => {
+        pollTimerRef.current = null;
+        signal.removeEventListener('abort', onAbort);
+        resolve();
+      }, ms);
+    });
+
+  const fetchWithStepTimeout = async (
+    url: string,
+    init: RequestInit,
+    parentSignal: AbortSignal,
+    timeoutMs: number
+  ): Promise<Response> => {
+    const stepController = new AbortController();
+    const onParentAbort = () => stepController.abort();
+    if (parentSignal.aborted) {
+      stepController.abort();
+    } else {
+      parentSignal.addEventListener('abort', onParentAbort, { once: true });
+    }
+
+    let didTimeout = false;
+    const stepTimer = window.setTimeout(() => {
+      didTimeout = true;
+      stepController.abort();
+    }, timeoutMs);
+
+    try {
+      return await fetch(url, { ...init, signal: stepController.signal });
+    } catch (error) {
+      if (didTimeout && !parentSignal.aborted) {
+        throw new Error(t.requestTimeout);
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(stepTimer);
+      parentSignal.removeEventListener('abort', onParentAbort);
+    }
+  };
+
   const processImage = async (overrideMode?: QualityMode) => {
     if (isProcessingRef.current || !selectedFile) return;
 
@@ -238,6 +313,7 @@ const Cutfix: React.FC = () => {
 
     isProcessingRef.current = true;
     setIsProcessing(true);
+    setJobStage(action === 'remove-bg' ? 'queued' : 'processing');
     setErrorMessage(null);
     setProcessedImageUrl(null);
     setElapsedOver10s(false);
@@ -245,41 +321,137 @@ const Cutfix: React.FC = () => {
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
-    let timeoutId: number | undefined;
-    let slowTimerId: number | undefined;
-
     try {
       let imageBlobToProcess: Blob;
 
       if (action === 'trim-only') {
         imageBlobToProcess = selectedFile;
       } else {
-        timeoutId = window.setTimeout(
-          () => controller.abort(),
-          REQUEST_TIMEOUT_MS
-        );
-        slowTimerId = window.setTimeout(
-          () => setElapsedOver10s(true),
-          10_000
-        );
-
+        // Step 1: Create async background removal job
         const formData = new FormData();
         // Send original file without aggressive client-side downscaling (backend handles EXIF & up to 2048px)
         formData.append('file', selectedFile);
         formData.append('mode', modeToUse);
 
-        const response = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: formData,
-          signal: controller.signal,
-        });
+        const createRes = await fetchWithStepTimeout(
+          BACKEND_ASYNC_API_URL,
+          {
+            method: 'POST',
+            body: formData,
+          },
+          controller.signal,
+          STEP_TIMEOUT_MS
+        );
 
-        if (!response.ok) {
-          const serverErrorMsg = await parseErrorResponse(response);
+        if (!createRes.ok) {
+          const serverErrorMsg = await parseErrorResponse(createRes);
           throw new Error(serverErrorMsg);
         }
 
-        imageBlobToProcess = await response.blob();
+        const createData = await createRes.json();
+        const jobId: string | undefined = createData?.job_id;
+        if (!jobId) {
+          throw new Error(t.processingError);
+        }
+        if (createData.status === 'error') {
+          throw new Error(createData.error || t.processingError);
+        }
+        if (isMountedRef.current) {
+          setJobStage(
+            createData.status === 'processing' ? 'processing' : 'queued'
+          );
+        }
+
+        // Step 2: Poll job status every 2000ms (max 90 attempts = ~3 minutes)
+        let jobDone = false;
+        let processingStartedAt: number | null =
+          createData.status === 'processing' ? Date.now() : null;
+        let consecutiveTransientErrors = 0;
+
+        for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt++) {
+          await waitWithAbort(POLL_INTERVAL_MS, controller.signal);
+
+          let pollRes: Response;
+          try {
+            pollRes = await fetchWithStepTimeout(
+              `${BACKEND_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}`,
+              {
+                method: 'GET',
+                cache: 'no-store',
+              },
+              controller.signal,
+              STEP_TIMEOUT_MS
+            );
+          } catch (pollErr) {
+            if (controller.signal.aborted) throw pollErr;
+            consecutiveTransientErrors += 1;
+            if (consecutiveTransientErrors >= 3) {
+              throw pollErr;
+            }
+            continue;
+          }
+
+          if (!pollRes.ok) {
+            if (pollRes.status >= 500 && consecutiveTransientErrors < 2) {
+              consecutiveTransientErrors += 1;
+              continue;
+            }
+            const pollErrMsg = await parseErrorResponse(pollRes);
+            throw new Error(pollErrMsg);
+          }
+
+          consecutiveTransientErrors = 0;
+          const pollData = await pollRes.json();
+
+          if (pollData.status === 'queued') {
+            if (isMountedRef.current) {
+              setJobStage('queued');
+            }
+          } else if (pollData.status === 'processing') {
+            if (processingStartedAt === null) {
+              processingStartedAt = Date.now();
+            }
+            const elapsedProcessingMs = Date.now() - processingStartedAt;
+            const slowThresholdMs = modeToUse === 'pro' ? 45_000 : 12_000;
+            if (isMountedRef.current) {
+              setJobStage('processing');
+              if (elapsedProcessingMs > slowThresholdMs) {
+                setElapsedOver10s(true);
+              }
+            }
+          } else if (pollData.status === 'error') {
+            throw new Error(pollData.error || t.processingError);
+          } else if (pollData.status === 'done') {
+            jobDone = true;
+            break;
+          }
+        }
+
+        if (!jobDone) {
+          throw new Error(t.requestTimeout);
+        }
+
+        // Step 3: Download the finished transparent PNG
+        if (isMountedRef.current) {
+          setJobStage('downloading');
+        }
+
+        const resultRes = await fetchWithStepTimeout(
+          `${BACKEND_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}/result`,
+          {
+            method: 'GET',
+            cache: 'no-store',
+          },
+          controller.signal,
+          STEP_TIMEOUT_MS
+        );
+
+        if (!resultRes.ok) {
+          const resultErrMsg = await parseErrorResponse(resultRes);
+          throw new Error(resultErrMsg);
+        }
+
+        imageBlobToProcess = await resultRes.blob();
       }
 
       const tempObjectUrl = URL.createObjectURL(imageBlobToProcess);
@@ -312,13 +484,16 @@ const Cutfix: React.FC = () => {
           throw new Error('Failed to export PNG');
         }
 
-        setProcessedImageUrl(URL.createObjectURL(finalPngBlob));
+        if (isMountedRef.current) {
+          setProcessedImageUrl(URL.createObjectURL(finalPngBlob));
+        }
       } finally {
         URL.revokeObjectURL(tempObjectUrl);
       }
     } catch (error) {
+      if (!isMountedRef.current) return;
       if (error instanceof DOMException && error.name === 'AbortError') {
-        setErrorMessage(t.requestTimeout);
+        return;
       } else if (error instanceof TypeError) {
         setErrorMessage(t.networkError);
       } else if (error instanceof Error && error.message) {
@@ -327,12 +502,13 @@ const Cutfix: React.FC = () => {
         setErrorMessage(t.processingError);
       }
     } finally {
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-      if (slowTimerId !== undefined) window.clearTimeout(slowTimerId);
-      abortControllerRef.current = null;
+      cancelActiveJob();
       isProcessingRef.current = false;
-      setIsProcessing(false);
-      setElapsedOver10s(false);
+      if (isMountedRef.current) {
+        setIsProcessing(false);
+        setJobStage('idle');
+        setElapsedOver10s(false);
+      }
     }
   };
 
@@ -359,6 +535,8 @@ const Cutfix: React.FC = () => {
 
   const getLoadingMessage = () => {
     if (action === 'trim-only') return t.trimmingEdges;
+    if (jobStage === 'queued') return t.processingQueued;
+    if (jobStage === 'downloading') return t.downloadingResult;
     if (elapsedOver10s) return t.processingStillWorking;
     return qualityMode === 'pro' ? t.processingPro : t.processingFast;
   };
