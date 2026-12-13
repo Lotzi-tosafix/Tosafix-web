@@ -150,8 +150,9 @@ const Cutfix: React.FC = () => {
     setSelectedFile(file);
     setOriginalImageUrl(URL.createObjectURL(file));
 
-    // Also wake backend on image selection before the user clicks submit
+    // Also wake backend on image selection and start processing immediately
     sendWarmupPing();
+    void processImage({ fileOverride: file });
   };
 
   const trimTransparency = (canvas: HTMLCanvasElement): HTMLCanvasElement => {
@@ -297,18 +298,22 @@ const Cutfix: React.FC = () => {
     }
   };
 
-  const processImage = async (overrideMode?: QualityMode) => {
-    if (isProcessingRef.current || !selectedFile) return;
+  const processImage = async (options?: {
+    fileOverride?: File;
+    overrideMode?: QualityMode;
+  }) => {
+    const targetFile = options?.fileOverride ?? selectedFile;
+    if (isProcessingRef.current || !targetFile) return;
 
-    const validationError = validateImageFile(selectedFile);
+    const validationError = validateImageFile(targetFile);
     if (validationError) {
       setErrorMessage(validationError);
       return;
     }
 
-    const modeToUse = overrideMode ?? qualityMode;
-    if (overrideMode) {
-      setQualityMode(overrideMode);
+    const modeToUse = options?.overrideMode ?? qualityMode;
+    if (options?.overrideMode) {
+      setQualityMode(options.overrideMode);
     }
 
     isProcessingRef.current = true;
@@ -325,12 +330,12 @@ const Cutfix: React.FC = () => {
       let imageBlobToProcess: Blob;
 
       if (action === 'trim-only') {
-        imageBlobToProcess = selectedFile;
+        imageBlobToProcess = targetFile;
       } else {
         // Step 1: Create async background removal job
         const formData = new FormData();
         // Send original file without aggressive client-side downscaling (backend handles EXIF & up to 2048px)
-        formData.append('file', selectedFile);
+        formData.append('file', targetFile);
         formData.append('mode', modeToUse);
 
         const createRes = await fetchWithStepTimeout(
@@ -835,53 +840,19 @@ const Cutfix: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Submit & Change Image Buttons */}
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={() => processImage()}
-                      className={`inline-flex items-center justify-center gap-2 h-12 px-8 rounded-full text-white font-bold text-base transition-all shadow-lg bg-gradient-to-r from-primary to-secondary w-full sm:w-auto ${
-                        isProcessing
-                          ? 'opacity-60 cursor-not-allowed'
-                          : 'hover:-translate-y-0.5 hover:shadow-primary/40 cursor-pointer'
-                      }`}
-                    >
-                      {isProcessing ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          <span>{t.processingButton}</span>
-                        </>
-                      ) : (
-                        <>
-                          {action === 'remove-bg' ? (
-                            <Sparkles className="w-5 h-5" />
-                          ) : (
-                            <Scissors className="w-5 h-5" />
-                          )}
-                          <span>
-                            {action === 'remove-bg'
-                              ? t.submitRemoveBg
-                              : t.submitTrimOnly}
-                          </span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={resetUI}
-                      className={`inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-white/60 dark:bg-white/10 border border-white/30 dark:border-white/10 text-text-dark dark:text-text-light font-bold text-sm transition-all w-full sm:w-auto ${
-                        isProcessing
-                          ? 'opacity-50 cursor-not-allowed'
-                          : 'hover:bg-white/90 dark:hover:bg-white/20 cursor-pointer'
-                      }`}
-                    >
-                      <RefreshCw className="w-4 h-4" />
-                      <span>{t.changeImage}</span>
-                    </button>
-                  </div>
+                  {/* Change Image Button (available when idle / after an error) */}
+                  {!isProcessing && (
+                    <div className="flex items-center justify-center w-full">
+                      <button
+                        type="button"
+                        onClick={resetUI}
+                        className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-white/60 dark:bg-white/10 border border-white/30 dark:border-white/10 text-text-dark dark:text-text-light font-bold text-sm transition-all hover:bg-white/90 dark:hover:bg-white/20 cursor-pointer"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                        <span>{t.uploadAnotherImage}</span>
+                      </button>
+                    </div>
+                  )}
                 </motion.div>
               )}
 
@@ -931,7 +902,7 @@ const Cutfix: React.FC = () => {
                       <button
                         type="button"
                         disabled={isProcessing}
-                        onClick={() => processImage('pro')}
+                        onClick={() => processImage({ overrideMode: 'pro' })}
                         className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-secondary/15 hover:bg-secondary/25 border border-secondary/30 text-secondary dark:text-white font-bold transition-all w-full sm:w-auto text-sm cursor-pointer"
                       >
                         <Repeat size={18} />
