@@ -1073,7 +1073,7 @@ const FixChecker = () => {
               </span>
             </div>
             <div className={`mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 ${prominent ? 'text-sm font-bold' : 'text-xs font-semibold'}`}>
-              <span className={`${style.text} font-mono tabular-nums truncate max-w-full`}>
+              <span className={`${style.text} ${prominent ? 'font-rubik' : 'font-sans'} tabular-nums truncate max-w-full`}>
                 {isSpeedLive ? (
                   <LtrSpan>{speedProgress} Mbps</LtrSpan>
                 ) : entry.ltr ? (
@@ -1177,7 +1177,7 @@ const FixChecker = () => {
               <h2 className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {t.sysInfoTitle}
               </h2>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">4</span>
+              <span className="text-[11px] font-rubik tabular-nums text-slate-400">4</span>
             </div>
             <div className="divide-y divide-slate-200/60 dark:divide-slate-700/50 flex-1 flex flex-col justify-between">
               {systemRows.map((row) => renderRow(row))}
@@ -1190,7 +1190,7 @@ const FixChecker = () => {
               <h2 className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {t.networkTitle}
               </h2>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">4</span>
+              <span className="text-[11px] font-rubik tabular-nums text-slate-400">4</span>
             </div>
             <div className="divide-y divide-slate-200/60 dark:divide-slate-700/50 flex-1 flex flex-col justify-between">
               {networkRows.map((row) => renderRow(row))}
@@ -1203,7 +1203,7 @@ const FixChecker = () => {
               <h2 className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {t.performanceTitle}
               </h2>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">3</span>
+              <span className="text-[11px] font-rubik tabular-nums text-slate-400">3</span>
             </div>
             <div className="divide-y divide-slate-200/60 dark:divide-slate-700/50 flex-1 flex flex-col justify-between">
               {perfRows.map((row) => renderRow(row, true))}
