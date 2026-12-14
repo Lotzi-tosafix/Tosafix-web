@@ -1,9 +1,13 @@
 import express from "express";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 
 const app = express();
 app.use(express.json());
+
+// Pre-allocated incompressible 256KB random buffer for reliable fallback speed testing
+const SPEED_TEST_CHUNK = crypto.randomBytes(256 * 1024);
 
 // In-memory cache for Chrome Store data
 const extensionsCache: Record<string, { rating: number, users: number, lastUpdated: number }> = {};
@@ -169,6 +173,68 @@ app.get("/api/getJmsSong", async (req, res) => {
   } catch(e) {
     res.status(500).json({ error: 'Internal Server Error' });
   }
+});
+
+// Fix Checker Diagnostic Endpoints
+app.get("/api/time", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  res.status(200).json({ serverTime: Date.now() });
+});
+
+app.get("/api/ping", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.status(200).json({ ok: true, ts: Date.now() });
+});
+
+app.get("/api/client-ip", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const forwarded = req.headers["x-forwarded-for"];
+  const rawIp = Array.isArray(forwarded)
+    ? forwarded[0]
+    : typeof forwarded === "string"
+      ? forwarded.split(",")[0].trim()
+      : (req.headers["x-real-ip"] as string) || req.socket.remoteAddress || "";
+  const ip = rawIp.replace(/^::ffff:/, "");
+  const country =
+    (req.headers["x-vercel-ip-country"] as string) ||
+    (req.headers["cf-ipcountry"] as string) ||
+    "";
+  res.status(200).json({ ip, country });
+});
+
+app.get("/api/speedtest", (req, res) => {
+  const requested = parseInt(String(req.query.bytes || ""), 10);
+  const totalBytes = Number.isFinite(requested)
+    ? Math.max(1024, Math.min(requested, 8 * 1024 * 1024))
+    : 2 * 1024 * 1024;
+
+  res.setHeader("Content-Type", "application/octet-stream");
+  res.setHeader("Content-Length", String(totalBytes));
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, no-transform");
+  res.setHeader("Pragma", "no-cache");
+
+  let remaining = totalBytes;
+  const writeChunk = () => {
+    while (remaining > 0) {
+      const size = Math.min(remaining, SPEED_TEST_CHUNK.length);
+      const slice = size === SPEED_TEST_CHUNK.length
+        ? SPEED_TEST_CHUNK
+        : SPEED_TEST_CHUNK.subarray(0, size);
+      remaining -= size;
+      if (remaining === 0) {
+        res.end(slice);
+        return;
+      }
+      if (!res.write(slice)) {
+        res.once("drain", writeChunk);
+        return;
+      }
+    }
+  };
+  writeChunk();
 });
 
 export { app as expressApp, syncExtensionsStats };
