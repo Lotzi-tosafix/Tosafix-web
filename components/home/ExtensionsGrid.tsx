@@ -21,11 +21,11 @@ export default function ExtensionsGrid() {
     { nameKey: 'edgeOpenerName', descKey: 'edgeOpenerGridDesc', path: '/extensions/edgeopener', icon: 'https://files.cdn-files-a.com/uploads/10483955/400_6806edcc12daa.png', gradient: 'from-blue-500 to-emerald-500', chromeStoreId: 'lapacahlnhgpkkjjpfcfklopgcdaedhh' },
   ];
 
-  const [stats, setStats] = useState<Record<string, { rating: string | null, users: string | null }>>({});
+  const [stats, setStats] = useState<Record<string, { rating: string | null, users: string | null, usersCount: number | null }>>({});
 
   useEffect(() => {
     const fetchAllStats = async () => {
-      const newStats: Record<string, { rating: string | null, users: string | null }> = {};
+      const newStats: Record<string, { rating: string | null, users: string | null, usersCount: number | null }> = {};
       await Promise.all(
         extensionList.map(async (ext) => {
           if (ext.chromeStoreId) {
@@ -33,7 +33,11 @@ export default function ExtensionsGrid() {
               const res = await fetch(`/api/chrome-store?id=${ext.chromeStoreId}`);
               if (res.ok) {
                 const data = await res.json();
-                newStats[ext.chromeStoreId] = { rating: data.rating, users: data.users };
+                newStats[ext.chromeStoreId] = {
+                  rating: data.rating ?? null,
+                  users: data.users ?? null,
+                  usersCount: typeof data.usersCount === 'number' ? data.usersCount : null,
+                };
               }
             } catch (error) {
               console.error(`Failed to fetch stats for ${ext.chromeStoreId}:`, error);
@@ -101,7 +105,7 @@ export default function ExtensionsGrid() {
                              </div>
                         </div>
                         
-                        {stats[ext.chromeStoreId] && (stats[ext.chromeStoreId].rating || stats[ext.chromeStoreId].users) && (
+                        {stats[ext.chromeStoreId] && (stats[ext.chromeStoreId].rating || stats[ext.chromeStoreId].users || stats[ext.chromeStoreId].usersCount) && (
                             <div className="flex flex-col items-end gap-1.5 text-xs font-medium text-text-dark/60 dark:text-text-light/60 bg-white/50 dark:bg-gray-800/50 backdrop-blur-md px-3 py-2 rounded-xl border border-white/20 dark:border-white/5">
                                 {stats[ext.chromeStoreId].rating && (
                                     <div className="flex items-center gap-1.5">
@@ -109,10 +113,14 @@ export default function ExtensionsGrid() {
                                         <span>{stats[ext.chromeStoreId].rating}</span>
                                     </div>
                                 )}
-                                {stats[ext.chromeStoreId].users && (
+                                {(stats[ext.chromeStoreId].users || stats[ext.chromeStoreId].usersCount) && (
                                     <div className="flex items-center gap-1.5">
                                         <Users className="w-3.5 h-3.5 text-primary" />
-                                        <span>{stats[ext.chromeStoreId].users}</span>
+                                        <span>
+                                            {stats[ext.chromeStoreId].usersCount
+                                                ? `${stats[ext.chromeStoreId].usersCount!.toLocaleString()} ${language === 'he' ? 'משתמשים' : 'users'}`
+                                                : stats[ext.chromeStoreId].users}
+                                        </span>
                                     </div>
                                 )}
                             </div>

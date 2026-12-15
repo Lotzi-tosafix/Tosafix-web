@@ -104,7 +104,7 @@ export default function ExtensionLayout({
 }: ExtensionLayoutProps) {
   const { language } = useLanguage();
   const t = translations[language];
-  const [stats, setStats] = useState<{ rating: string | null, users: string | null }>({ rating: null, users: null });
+  const [stats, setStats] = useState<{ rating: string | null, ratingCount: number | null, users: string | null, usersCount: number | null }>({ rating: null, ratingCount: null, users: null, usersCount: null });
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -114,7 +114,12 @@ export default function ExtensionLayout({
           const res = await fetch(`/api/chrome-store?id=${id}`);
           if (res.ok) {
             const data = await res.json();
-            setStats({ rating: data.rating, users: data.users });
+            setStats({
+              rating: data.rating ?? null,
+              ratingCount: typeof data.ratingCount === 'number' ? data.ratingCount : null,
+              users: data.users ?? null,
+              usersCount: typeof data.usersCount === 'number' ? data.usersCount : null,
+            });
           }
         } catch (error) {
           console.error('Failed to fetch extension stats:', error);
@@ -185,19 +190,30 @@ export default function ExtensionLayout({
                     </Link>
                 )}
                 
-                {(stats.rating || stats.users) && (
+                {(stats.rating || stats.users || stats.usersCount) && (
                     <div className="flex items-center gap-4 text-sm font-medium text-text-dark/70 dark:text-text-light/70 bg-white/40 dark:bg-black/20 px-4 py-2 rounded-full backdrop-blur-sm border border-white/20">
                         {stats.rating && (
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5">
                                 <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                                 <span>{stats.rating}</span>
+                                {stats.ratingCount !== null && stats.ratingCount > 0 && (
+                                    <span className="text-xs opacity-75">
+                                        ({language === 'he'
+                                            ? (stats.ratingCount === 1 ? 'דירוג אחד' : `${stats.ratingCount.toLocaleString()} דירוגים`)
+                                            : (stats.ratingCount === 1 ? '1 rating' : `${stats.ratingCount.toLocaleString()} ratings`)})
+                                    </span>
+                                )}
                             </div>
                         )}
-                        {stats.rating && stats.users && <span className="w-1 h-1 rounded-full bg-current opacity-50"></span>}
-                        {stats.users && (
+                        {stats.rating && (stats.users || stats.usersCount) && <span className="w-1 h-1 rounded-full bg-current opacity-50"></span>}
+                        {(stats.users || stats.usersCount) && (
                             <div className="flex items-center gap-1">
                                 <Users className="w-4 h-4" />
-                                <span>{stats.users}</span>
+                                <span>
+                                    {stats.usersCount
+                                        ? `${stats.usersCount.toLocaleString()} ${language === 'he' ? 'משתמשים' : 'users'}`
+                                        : stats.users}
+                                </span>
                             </div>
                         )}
                     </div>

@@ -10,7 +10,33 @@ app.use(express.json());
 const SPEED_TEST_CHUNK = crypto.randomBytes(256 * 1024);
 
 // In-memory cache for Chrome Store data
-const extensionsCache: Record<string, { rating: number, users: number, lastUpdated: number }> = {};
+const extensionsCache: Record<string, { rating: string | null, ratingCount: number | null, users: number, lastUpdated: number }> = {};
+
+const parseCompactCount = (raw: string): number => {
+  const cleaned = raw.replace(/[\u200e\u200f\s,+]/g, '');
+  if (!cleaned) return 0;
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)([KMB])?$/i);
+  if (!match) {
+    const digits = cleaned.replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+  const base = parseFloat(match[1]);
+  const suffix = match[2]?.toUpperCase();
+  const multiplier = suffix === 'K' ? 1_000 : suffix === 'M' ? 1_000_000 : suffix === 'B' ? 1_000_000_000 : 1;
+  return Math.round(base * multiplier);
+};
+
+const parseRatingsCount = (raw: string): number | null => {
+  const cleaned = raw.replace(/[\u200e\u200f]/g, '').trim();
+  if (!cleaned) return null;
+  if (cleaned.includes('דירוג אחד') || /^one\s+rating$/i.test(cleaned)) {
+    return 1;
+  }
+  const numMatch = cleaned.match(/([\d.,]+\s*[KMB]?)/i);
+  if (!numMatch) return null;
+  const count = parseCompactCount(numMatch[1]);
+  return count > 0 ? count : null;
+};
 
 // Helper to fetch from Chrome Store
 const fetchChromeStoreData = async (id: string) => {
@@ -22,20 +48,31 @@ const fetchChromeStoreData = async (id: string) => {
     });
     if (!res.ok) return null;
     const html = await res.text();
-    const ratingMatch = html.match(/<span class="Vq0ZA">([\\d.]+)<\/span>/);
-    const rating = ratingMatch ? parseFloat(ratingMatch[1]) : 0;
-    
-    const usersMatch = html.match(/<div class="F9iKBc">.*?<\/a>([^<]+)<\/div>/);
-    let users = 0;
-    if (usersMatch && usersMatch[1]) {
-      users = parseInt(usersMatch[1].replace(/\\D/g, ''), 10);
-    } else {
-      const fallbackUsersMatch = html.match(/<div class="F9iKBc">.*?([^>]+משתמשים|[^>]+users)<\/div>/);
-      if (fallbackUsersMatch && fallbackUsersMatch[1]) {
-        users = parseInt(fallbackUsersMatch[1].replace(/\\D/g, ''), 10);
-      }
-    }
-    return { rating, users };
+
+    const headerBlockMatch =
+      html.match(/<div class="NipEU">([\s\S]*?)<div class="kgmDH">/) ||
+      html.match(/<section class="lwrbTd"[\s\S]*?<div class="kgmDH">/);
+    const scopeHtml = headerBlockMatch ? (headerBlockMatch[1] || headerBlockMatch[0]) : html;
+
+    const ratingMatch =
+      scopeHtml.match(/<span[^>]*class="[^"]*\bVq0ZA\b[^"]*"[^>]*>([\d.]+)<\/span>/) ||
+      scopeHtml.match(/(?:דירוג ממוצע של|Average rating)\s*([\d.]+)\s*(?:מתוך|out of)\s*5/);
+    const rating = ratingMatch ? ratingMatch[1] : null;
+
+    const ratingsCountMatch =
+      scopeHtml.match(/<a[^>]*href="[^"]*\/reviews"[^>]*class="[^"]*\bOPaHCf\b[^"]*"[^>]*>([^<]+)<\/a>/i) ||
+      scopeHtml.match(/<a[^>]*class="[^"]*\bOPaHCf\b[^"]*\bbFqprc\b[^"]*"[^>]*>([^<]+)<\/a>/i) ||
+      scopeHtml.match(/<a[^>]*href="[^"]*\/reviews"[^>]*>([^<]+)<\/a>/i);
+    const ratingCount = ratingsCountMatch ? parseRatingsCount(ratingsCountMatch[1]) : null;
+
+    const usersMatch =
+      scopeHtml.match(/<div[^>]*class="[^"]*\bx5MnV\b[^"]*"[^>]*>\s*<span[^>]*class="[^"]*\bMH16jb\b[^"]*"[^>]*>([^<]+)<\/span>\s*<span[^>]*class="[^"]*\bOPaHCf\b[^"]*"[^>]*>\s*(?:משתמשים|users)\s*<\/span>\s*<\/div>/i) ||
+      scopeHtml.match(/<span[^>]*class="[^"]*\bMH16jb\b[^"]*"[^>]*>([^<]+)<\/span>\s*<span[^>]*class="[^"]*\bOPaHCf\b[^"]*"[^>]*>\s*(?:משתמשים|users)\s*<\/span>/i) ||
+      html.match(/<div class="F9iKBc">.*?<\/a>([^<]+)<\/div>/) ||
+      html.match(/<div class="F9iKBc">.*?([^>]+משתמשים|[^>]+users)<\/div>/);
+    const users = usersMatch && usersMatch[1] ? parseCompactCount(usersMatch[1]) : 0;
+
+    return { rating, ratingCount, users };
   } catch (e) {
     console.error('Failed to fetch store data for', id, e);
     return null;
@@ -45,11 +82,14 @@ const fetchChromeStoreData = async (id: string) => {
 // Extracted sync logic (now memory-based)
 const syncExtensionsStats = async () => {
   const defaultIds = [
-    'fpebdkfpncadlnknmhcobmgldchkjnbg', // Yamina
-    'pljocldidmllomjngemigbnjajoeapim', // NetSkin
-    'obpgeiabakddldckkcgllpbgngmdgpln', // Hebrew Date
-    'djchhhddhhbpldihndccbkeilbpkckem', // My Emoji
-    'jmbcbgajfppijolbnngohabfhmhicjhn'  // Edge Opener
+    'hgceibdlnoiclpkmgccijjgdkocflkfj', // NotiForum
+    'kkpdhfojmlegbgddnigfehpmnjogaail', // NetSkin
+    'pbmkhndepaehcbajogcbdfghmkeepphn', // NodeBB Plus
+    'apiieghcagbhlodhfijaepgaonmflhhp', // GFD
+    'haipomfdalnimjgfkkmoekednmlgcieh', // My Emoji
+    'hbpdljfncgnolomebnkannnaijhndamm', // Hebrew Date
+    'llijnocckifjnjnjkndeabebncjgnlmi', // Yamina
+    'lapacahlnhgpkkjjpfcfklopgcdaedhh'  // Edge Opener
   ];
   for (const id of defaultIds) {
     const data = await fetchChromeStoreData(id);
@@ -57,6 +97,7 @@ const syncExtensionsStats = async () => {
       extensionsCache[id] = {
         users: data.users,
         rating: data.rating,
+        ratingCount: data.ratingCount,
         lastUpdated: Date.now()
       };
     }
@@ -85,7 +126,12 @@ app.get("/api/chrome-store", async (req, res) => {
     const cachedData = extensionsCache[id];
     // If it's fresh enough (e.g. updated in the last 24h), return it.
     if (cachedData && Date.now() - cachedData.lastUpdated < 24 * 60 * 60 * 1000) {
-      res.status(200).json({ rating: cachedData.rating, users: cachedData.users ? `${cachedData.users.toLocaleString()} משתמשים` : null });
+      res.status(200).json({
+        rating: cachedData.rating,
+        ratingCount: cachedData.ratingCount,
+        users: cachedData.users ? `${cachedData.users.toLocaleString()} משתמשים` : null,
+        usersCount: cachedData.users || null
+      });
       return;
     }
     
@@ -95,9 +141,15 @@ app.get("/api/chrome-store", async (req, res) => {
       extensionsCache[id] = {
         users: freshData.users,
         rating: freshData.rating,
+        ratingCount: freshData.ratingCount,
         lastUpdated: Date.now()
       };
-      res.status(200).json({ rating: freshData.rating, users: freshData.users ? `${freshData.users.toLocaleString()} משתמשים` : null });
+      res.status(200).json({
+        rating: freshData.rating,
+        ratingCount: freshData.ratingCount,
+        users: freshData.users ? `${freshData.users.toLocaleString()} משתמשים` : null,
+        usersCount: freshData.users || null
+      });
       return;
     }
     

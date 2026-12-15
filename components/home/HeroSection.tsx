@@ -29,8 +29,9 @@ export default function HeroSection() {
             const res = await fetch(`/api/chrome-store?id=${id}`);
             if (res.ok) {
               const data = await res.json();
-              if (data.users) {
-                // Parse the users string (e.g., "89", "1,000+", "10,000+")
+              if (typeof data.usersCount === 'number' && data.usersCount > 0) {
+                sum += data.usersCount;
+              } else if (data.users) {
                 const numStr = data.users.replace(/[^0-9]/g, '');
                 if (numStr) {
                   sum += parseInt(numStr, 10);
