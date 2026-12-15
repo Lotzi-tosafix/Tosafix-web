@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star, Users } from 'lucide-react';
@@ -50,6 +50,42 @@ export default function ExtensionsGrid() {
     fetchAllStats();
   }, []);
 
+  const sortedExtensions = useMemo(() => {
+    const getUsersCount = (extId: string): number | null => {
+      const entry = stats[extId];
+      if (!entry) return null;
+      if (typeof entry.usersCount === 'number' && Number.isFinite(entry.usersCount)) {
+        return entry.usersCount;
+      }
+      if (entry.users) {
+        const digits = entry.users.replace(/[^0-9]/g, '');
+        if (digits) {
+          const parsed = parseInt(digits, 10);
+          if (Number.isFinite(parsed)) return parsed;
+        }
+      }
+      return null;
+    };
+
+    const hasAnyUsersCount = extensionList.some((ext) => getUsersCount(ext.chromeStoreId) !== null);
+    if (!hasAnyUsersCount) {
+      return extensionList;
+    }
+
+    return extensionList
+      .map((ext, index) => ({ ext, index, count: getUsersCount(ext.chromeStoreId) }))
+      .sort((a, b) => {
+        if (a.count !== null && b.count !== null) {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.index - b.index;
+        }
+        if (a.count !== null) return -1;
+        if (b.count !== null) return 1;
+        return a.index - b.index;
+      })
+      .map((item) => item.ext);
+  }, [stats]);
+
   const containerVariants: Variants = {
     hidden: {},
     visible: { transition: { staggerChildren: 0.1 } }
@@ -88,8 +124,8 @@ export default function ExtensionsGrid() {
           viewport={{ once: true, amount: 0.1 }}
           className="grid gap-8 md:grid-cols-2 lg:grid-cols-3"
         >
-          {extensionList.map((ext) => (
-            <motion.div key={ext.nameKey} variants={itemVariants} className="h-full">
+          {sortedExtensions.map((ext) => (
+            <motion.div key={ext.nameKey} layout variants={itemVariants} className="h-full">
               <Link to={ext.path} className="group relative block h-full">
                 <div className={`absolute inset-0 bg-gradient-to-br ${ext.gradient} rounded-[2rem] blur-xl opacity-0 group-hover:opacity-40 transition-opacity duration-500 -z-10`}></div>
                 <div className="relative h-full glass-card rounded-[2rem] p-8 transition-all duration-500 group-hover:-translate-y-2 border border-white/50 dark:border-white/10 flex flex-col overflow-hidden">
