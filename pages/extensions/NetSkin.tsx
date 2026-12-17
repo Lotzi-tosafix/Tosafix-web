@@ -162,6 +162,7 @@ export default function NetSkin() {
       features={features}
       installSection={installSection}
       privacyPolicyContent={t.netSkinPrivacyPolicy}
+      accentColor="#B89552"
     >
         <DesignsGallerySection />
     </ExtensionLayout>

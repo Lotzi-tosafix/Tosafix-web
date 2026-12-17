@@ -71,6 +71,7 @@ export default function EdgeOpener() {
       features={features}
       installSection={installSection}
       privacyPolicyContent={t.edgeOpenerPrivacyPolicy}
+      accentColor="#059669"
     />
   );
 }

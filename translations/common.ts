@@ -48,6 +48,7 @@ export const commonTranslations = {
     downloadPolicyTooltip: 'הורד מדיניות כקובץ txt.',
     supportMe: 'תמכו בי',
     installNow: 'התקן עכשיו',
+    adLabel: 'מודעה',
   },
   en: {
     home: 'Home',
@@ -97,5 +98,6 @@ export const commonTranslations = {
     downloadPolicyTooltip: 'Download Policy as .txt',
     supportMe: 'Support Me',
     installNow: 'Install Now',
+    adLabel: 'Ad',
   }
 };

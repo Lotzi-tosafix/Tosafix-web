@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
 import { Terminal, Download, ExternalLink, Info, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ClikoraAd from '../components/ads/ClikoraAd';
 
 const scripts = [
   {
@@ -208,6 +209,10 @@ Credit: [ScripFix](https://tosafix.vercel.app/scripfix)`;
             </div>
           </motion.div>
 
+          <div className="mb-12">
+            <ClikoraAd variant="flexible" accentColor="#3B82F6" />
+          </div>
+
           <div className="grid grid-cols-1 gap-8">
             {scripts.map((script, index) => (
               <motion.div
@@ -260,6 +265,10 @@ Credit: [ScripFix](https://tosafix.vercel.app/scripfix)`;
                 </div>
               </motion.div>
             ))}
+          </div>
+
+          <div className="mt-8">
+            <ClikoraAd variant="text" accentColor="#916ED1" />
           </div>
         </div>
       </div>

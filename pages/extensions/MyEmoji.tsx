@@ -167,6 +167,7 @@ export default function MyEmoji() {
       logo="https://files.cdn-files-a.com/uploads/10483955/400_6810cd042475f.png"
       features={features}
       installSection={installSection}
+      accentColor="#D97706"
     >
       <MyEmojiBonusSection />
     </ExtensionLayout>

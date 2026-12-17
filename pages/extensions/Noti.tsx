@@ -140,6 +140,7 @@ export default function NotiForum() {
       installSection={installSection}
       privacyPolicyContent={t.notiForumPrivacyPolicy}
       supportedForums={forums}
+      accentColor="#6366F1"
     />
   );
 }

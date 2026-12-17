@@ -123,6 +123,7 @@ export default function GFD() {
       installSection={installSection}
       privacyPolicyContent={t.gfdPrivacyPolicy}
       scriptPageUrl="/scripfix"
+      accentColor="#0891B2"
     />
   );
 }

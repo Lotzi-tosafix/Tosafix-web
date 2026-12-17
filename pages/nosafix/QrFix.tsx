@@ -10,6 +10,7 @@ import html2canvas from 'html2canvas';
 import { QrCode, Link as LinkIcon, FileText, Wifi, Smartphone, Mail, User, Bitcoin, Download, Palette, Shapes, Image as ImageIcon, ChevronDown, MessageSquare } from 'lucide-react';
 import { useToolTracker } from '../../hooks/useToolTracker';
 import { ToolRating } from '../../components/ToolRating';
+import ClikoraAd from '../../components/ads/ClikoraAd';
 
 type QrType = 'url' | 'text' | 'wifi' | 'whatsapp' | 'email' | 'vcard' | 'crypto' | 'sms';
 type FrameType = 'none' | 'phone' | 'bubble-top' | 'polite';
@@ -605,7 +606,7 @@ const QrFix = () => {
                         </div>
                     </div>
 
-                    <div className="lg:col-span-4 sticky top-28 z-20">
+                    <div className="lg:col-span-4 sticky top-28 z-20 space-y-6">
                         <div className="glass-card rounded-[2rem] p-6 text-center border border-white/40 dark:border-white/10 shadow-xl overflow-hidden">
                             <h3 className="text-xl font-bold mb-6 text-text-dark dark:text-text-light font-rubik">{t.qrPreview}</h3>
                             <div className="flex justify-center mb-6 scale-90 sm:scale-100">
@@ -620,7 +621,13 @@ const QrFix = () => {
                                 <Download size={20} /> {t.qrDownloadHighQuality}
                             </button>
                         </div>
+
+                        <ClikoraAd variant="rectangle" accentColor="#7C3AED" />
                     </div>
+                </div>
+
+                <div className="mt-8">
+                    <ClikoraAd variant="text" accentColor="#4F46E5" />
                 </div>
             </div>
         </div>

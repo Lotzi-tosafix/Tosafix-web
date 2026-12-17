@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { Code2, Server, FileJson, Check, Copy, Timer, BookUser, Wrench, Github, Scissors, ExternalLink, Shield } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
+import ClikoraAd from '../components/ads/ClikoraAd';
 
 const BACKEND_API_URL = 'https://lotzi-fix-remover.hf.space/api/remove-background';
 
@@ -254,7 +255,7 @@ ${enIframeCode}`;
           
           <div className="flex flex-col md:flex-row gap-8 items-start relative">
             {/* Sidebar Navigation */}
-            <aside className="hidden md:block w-64 flex-shrink-0 sticky top-28 z-30 self-start transition-all duration-300 ease-in-out">
+            <aside className="hidden md:block w-64 lg:w-[300px] flex-shrink-0 sticky top-28 z-30 self-start transition-all duration-300 ease-in-out space-y-6">
               <div className="glass-card p-3 rounded-2xl border border-white/30 dark:border-white/10 shadow-xl backdrop-blur-xl bg-white/60 dark:bg-gray-900/60">
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3 px-3">{t.menu}</h3>
                 <div className="space-y-1">
@@ -284,6 +285,10 @@ ${enIframeCode}`;
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="hidden lg:block">
+                <ClikoraAd variant="rectangle" accentColor="#059669" />
               </div>
             </aside>
 
@@ -484,6 +489,13 @@ ${enIframeCode}`;
                   </div>
                 </div>
               </motion.section>
+
+              <div className="lg:hidden">
+                <ClikoraAd variant="responsiveBanner" accentColor="#2563EB" />
+              </div>
+              <div className="hidden lg:block">
+                <ClikoraAd variant="text" accentColor="#2563EB" />
+              </div>
             </div>
           </div>
         </div>

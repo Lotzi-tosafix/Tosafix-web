@@ -109,6 +109,7 @@ export default function HebrewDate() {
       features={features}
       installSection={installSection}
       privacyPolicyContent={t.hebrewDatePrivacyPolicy}
+      accentColor="#2563EB"
     />
   );
 }

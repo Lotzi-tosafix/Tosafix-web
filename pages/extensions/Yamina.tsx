@@ -157,6 +157,7 @@ export default function Yamina() {
       installSection={installSection}
       privacyPolicyContent={t.yaminaPrivacyPolicy}
       beforeFeaturesContent={<YaminaHowItWorksSection />}
+      accentColor="#0284C7"
     />
   );
 }

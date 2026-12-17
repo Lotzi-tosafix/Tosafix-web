@@ -7,6 +7,7 @@ import { Play, Pause, Loader, Volume2, VolumeX, Music, ChevronDown, Search, X } 
 import { useMusicPlayer, Station } from '../../contexts/MusicPlayerContext';
 import { useToolTracker } from '../../hooks/useToolTracker';
 import { ToolRating } from '../../components/ToolRating';
+import ClikoraAd from '../../components/ads/ClikoraAd';
 
 const baseStations = [
     { nameKey: 'kolChaiMusic', streamUrl: 'https://live.kcm.fm/livemusic', logoUrl: 'https://kcm.fm//static/images/fblogo.png', nowPlayingUrl: 'https://kcm.fm/Home/LiveJ/1' },
@@ -501,8 +502,12 @@ const LiveMusic: React.FC = () => {
                                         </motion.div>
                                     ))}
                                 </motion.div>
+
+                                <div className="my-10 max-w-4xl mx-auto">
+                                    <ClikoraAd variant="flexible" accentColor="#E11D48" />
+                                </div>
                                 
-                                <div className="mt-16">
+                                <div className="mt-10">
                                     <MusicVolumeFolder isOpen={isFolderOpen} onClick={() => setIsFolderOpen(!isFolderOpen)} />
                                     <AnimatePresence>
                                         {isFolderOpen && (
@@ -539,6 +544,10 @@ const LiveMusic: React.FC = () => {
                             </motion.div>
                         )}
                     </AnimatePresence>
+
+                    <div className="mt-12">
+                        <ClikoraAd variant="responsiveBanner" accentColor="#DB2777" />
+                    </div>
                 </main>
             </div>
         </div>

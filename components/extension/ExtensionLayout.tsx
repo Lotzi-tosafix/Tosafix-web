@@ -6,6 +6,7 @@ import { Download, Lock, ExternalLink, Copy, FileDown, Star, Users, Terminal } f
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 import { Link } from 'react-router-dom';
+import ClikoraAd from '../ads/ClikoraAd';
 
 interface Feature {
   title: string;
@@ -36,6 +37,7 @@ interface ExtensionLayoutProps {
   supportedForums?: SupportedForum[];
   beforeFeaturesContent?: React.ReactNode;
   scriptPageUrl?: string;
+  accentColor?: string;
   children?: React.ReactNode;
 }
 
@@ -100,6 +102,7 @@ export default function ExtensionLayout({
   supportedForums,
   beforeFeaturesContent,
   scriptPageUrl,
+  accentColor,
   children
 }: ExtensionLayoutProps) {
   const { language } = useLanguage();
@@ -299,6 +302,11 @@ export default function ExtensionLayout({
           </section>
       )}
 
+      {/* Ad Slot: Flexible Card before Installation */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <ClikoraAd variant="flexible" accentColor={accentColor} />
+      </div>
+
       {/* Installation Section */}
       <section id="installation" className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -352,6 +360,11 @@ export default function ExtensionLayout({
             </div>
         </section>
       )}
+
+      {/* Subtle Secondary Text Ad */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+        <ClikoraAd variant="text" accentColor={accentColor} />
+      </div>
     </div>
   );
 }

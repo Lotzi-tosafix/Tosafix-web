@@ -7,6 +7,7 @@ import HeroSection from '../components/home/HeroSection';
 import AboutSection from '../components/home/AboutSection';
 import ExtensionsGrid from '../components/home/ExtensionsGrid';
 import NosafixGrid from '../components/home/NusafixGrid';
+import ClikoraAd from '../components/ads/ClikoraAd';
 
 export default function Home() {
   const { language } = useLanguage();
@@ -22,7 +23,13 @@ export default function Home() {
       <HeroSection />
       <AboutSection />
       <ExtensionsGrid />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6 relative z-10">
+        <ClikoraAd variant="flexible" accentColor="#916ED1" />
+      </div>
       <NosafixGrid />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4 relative z-10">
+        <ClikoraAd variant="text" accentColor="#0284C7" />
+      </div>
     </>
   );
 }

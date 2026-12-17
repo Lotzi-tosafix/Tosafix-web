@@ -111,6 +111,7 @@ export default function NodeBBPlus() {
       installSection={installSection}
       privacyPolicyContent={t.nodebbPlusPrivacyPolicy}
       scriptPageUrl="/scripfix"
+      accentColor="#1D5DBD"
     />
   );
 }

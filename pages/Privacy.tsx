@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Shield } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
+import ClikoraAd from '../components/ads/ClikoraAd';
 
 export default function Privacy() {
   const { language } = useLanguage();
@@ -58,6 +59,10 @@ export default function Privacy() {
               <p>{t.privacyContactDesc}</p>
             </div>
           </motion.div>
+
+          <div className="mt-8">
+            <ClikoraAd variant="text" accentColor="#0284C7" />
+          </div>
         </div>
       </div>
     </main>
