@@ -3,7 +3,7 @@ export const developersTranslations = {
   he: {
     developersTitle: 'כלים ומידע למפתחים',
     devIntro: 'ברוכים הבאים למרכז המפתחים של תוספיקס. כאן תמצאו תיעוד עבור ממשקי API וכלים שונים שאנו מציעים.',
-    cutfixApiTitle: 'Fix Remover - API להסרת רקע',
+    cutfixApiTitle: 'מסיר רקע - API',
     cutfixApiDesc: 'API פשוט ונוח להסרת רקע מתמונות באופן פרוגרמטי. מושלם לשילוב באפליקציות, אתרים או סקריפטים אישיים.',
     endpoint: 'כתובת (Endpoint)',
     method: 'שיטה (Method)',
@@ -54,7 +54,7 @@ export const developersTranslations = {
   en: {
     developersTitle: 'Tools & Info for Developers',
     devIntro: 'Welcome to the Tosafix Developer Center. Here you will find documentation for APIs and various tools we offer.',
-    cutfixApiTitle: 'Fix Remover - Background Removal API',
+    cutfixApiTitle: 'Background Remover - API',
     cutfixApiDesc: 'Simple and convenient API for programmatically removing backgrounds from images. Perfect for integration into apps, websites, or personal scripts.',
     endpoint: 'Endpoint',
     method: 'Method',

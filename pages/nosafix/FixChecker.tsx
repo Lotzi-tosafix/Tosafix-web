@@ -1000,7 +1000,7 @@ const FixChecker = () => {
 
   const handleCopyReport = () => {
     const lines = [
-      `Fix Checker Report (${new Date().toLocaleString()})`,
+      `${t.fixChecker} (${new Date().toLocaleString()})`,
       `----------------------------------------`,
       `${t.testBrowser}: ${results.browser.value}`,
       `${t.testOS}: ${results.os.value}`,

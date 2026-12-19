@@ -44,7 +44,9 @@ export default function Nosafix() {
   const t = translations[language];
 
   const title = language === 'he' ? 'נוספיקס - כלים מבית תוספיקס' : 'Nosafix - Tools by Tosafix';
-  const description = language === 'he' ? 'כלים מקוונים שימושיים מבית תוספיקס, כולל מסיר פורמט, מוזיקה חיה ועוד.' : 'Useful online tools by Tosafix, including format remover, live music, and more.';
+  const description = language === 'he'
+    ? 'כלים מקוונים שימושיים מבית תוספיקס: מסיר רקע, לייב מיוזיק, בודק רשת ומחולל QR.'
+    : 'Useful online tools by Tosafix: Background Remover, Live Music, Network Checker, and QR Generator.';
 
   const containerVariants = {
     hidden: {},

@@ -21,6 +21,7 @@ interface MusicPlayerContextType {
     isPlaying: boolean;
     isLoading: boolean;
     loadingStation: Station | null;
+    hasError: boolean;
     volume: number;
     isMuted: boolean;
     nowPlayingInfo: NowPlayingInfo | null;
@@ -56,6 +57,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [loadingStation, setLoadingStation] = useState<Station | null>(null);
+    const [hasError, setHasError] = useState<boolean>(false);
     const [volume, setVolumeState] = useState<number>(0.75);
     const [isMuted, setIsMutedState] = useState<boolean>(false);
     const [nowPlayingInfo, setNowPlayingInfo] = useState<NowPlayingInfo | null>(null);
@@ -186,21 +188,31 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
         audioRef.current.preload = "none";
         const audio = audioRef.current;
 
-        const onPlay = () => { setIsPlaying(true); setIsLoading(false); setLoadingStation(null); };
+        const onPlay = () => { setIsPlaying(true); setIsLoading(false); setLoadingStation(null); setHasError(false); };
         const onPause = () => setIsPlaying(false);
         const onWaiting = () => setIsLoading(true);
-        const onPlaying = () => { setIsLoading(false); setLoadingStation(null); };
+        const onPlaying = () => { setIsLoading(false); setLoadingStation(null); setHasError(false); };
+        const onError = () => {
+            if (currentStationRef.current) {
+                setIsLoading(false);
+                setLoadingStation(null);
+                setIsPlaying(false);
+                setHasError(true);
+            }
+        };
         
         audio.addEventListener('play', onPlay);
         audio.addEventListener('pause', onPause);
         audio.addEventListener('waiting', onWaiting);
         audio.addEventListener('playing', onPlaying);
+        audio.addEventListener('error', onError);
 
         return () => {
             audio.removeEventListener('play', onPlay);
             audio.removeEventListener('pause', onPause);
             audio.removeEventListener('waiting', onWaiting);
             audio.removeEventListener('playing', onPlaying);
+            audio.removeEventListener('error', onError);
             if (hlsRef.current) {
                 hlsRef.current.destroy();
             }
@@ -239,6 +251,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
             }
         }
 
+        setHasError(false);
         setLoadingStation(station);
         setIsLoading(true);
 
@@ -277,12 +290,28 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
                         console.error("Audio playback error:", e);
                         setIsLoading(false);
                         setLoadingStation(null);
+                        setHasError(true);
                     });
+                });
+
+                hls.on(Hls.Events.ERROR, (_event, data) => {
+                    if (data.fatal) {
+                        console.error("HLS fatal error:", data.type, data.details);
+                        setIsLoading(false);
+                        setLoadingStation(null);
+                        setIsPlaying(false);
+                        setHasError(true);
+                    }
                 });
             } else if (audioRef.current.canPlayType('application/vnd.apple.mpegurl')) {
                 // For browsers with native HLS support (e.g., Safari)
                 audioRef.current.src = station.streamUrl;
-                audioRef.current.play().catch(e => console.error("Audio playback error:", e));
+                audioRef.current.play().catch(e => {
+                    console.error("Audio playback error:", e);
+                    setIsLoading(false);
+                    setLoadingStation(null);
+                    setHasError(true);
+                });
             }
         } else {
             // For regular streams (MP3, etc.)
@@ -297,6 +326,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
                     console.error("Audio playback error:", e);
                     setIsLoading(false);
                     setLoadingStation(null);
+                    setHasError(true);
                 });
             }
         }
@@ -339,6 +369,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
         setIsPlaying(false);
         setIsLoading(false);
         setLoadingStation(null);
+        setHasError(false);
         clearPolling();
     };
     
@@ -360,6 +391,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
         isPlaying,
         isLoading,
         loadingStation,
+        hasError,
         volume,
         isMuted,
         nowPlayingInfo,

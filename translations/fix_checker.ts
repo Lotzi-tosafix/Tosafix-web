@@ -1,8 +1,8 @@
 export const fixCheckerTranslations = {
   he: {
-    fixChecker: 'Fix Checker',
+    fixChecker: 'בודק רשת',
     fixCheckerDescription: 'כלי אבחון רשת מקיף: מהירות, ספק, שעון ועוד.',
-    fixCheckerPageTitle: 'Fix Checker',
+    fixCheckerPageTitle: 'בודק רשת',
     fixCheckerPageSubtitle: 'אבחון מערכת ורשת בזמן אמת: חומרה, חיבוריות, סנכרון שעון ומהירות קו.',
     startDiagnostics: 'התחל אבחון מלא',
     retestDiagnostics: 'בצע בדיקה חוזרת',
@@ -66,9 +66,9 @@ export const fixCheckerTranslations = {
     viaLocalServer: 'שרת האתר',
   },
   en: {
-    fixChecker: 'Fix Checker',
+    fixChecker: 'Network Checker',
     fixCheckerDescription: 'Comprehensive network & system diagnostics: speed, ISP, clock sync, and more.',
-    fixCheckerPageTitle: 'Fix Checker',
+    fixCheckerPageTitle: 'Network Checker',
     fixCheckerPageSubtitle: 'Real-time system and network diagnostics for stability, speed, and health.',
     startDiagnostics: 'Start Full Diagnostics',
     retestDiagnostics: 'Run Again',
