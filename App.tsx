@@ -28,6 +28,7 @@ import LiveMusic from './pages/nosafix/LiveMusic';
 import FixChecker from './pages/nosafix/FixChecker';
 import QrFix from './pages/nosafix/QrFix';
 import IconFix from './pages/nosafix/IconFix';
+import ScreenFix from './pages/nosafix/ScreenFix';
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { MusicPlayerProvider } from './contexts/MusicPlayerContext';
@@ -107,6 +108,7 @@ function AppContent() {
           <Route path="/nosafix/fix-checker" element={<FixChecker />} />
           <Route path="/nosafix/qr-fix" element={<QrFix />} />
           <Route path="/nosafix/icon-fix" element={<IconFix />} />
+          <Route path="/nosafix/screen-fix" element={<ScreenFix />} />
           <Route path="/extensions/notiforum" element={<NotiForum />} />
           <Route path="/extensions/yamina" element={<Yamina />} />
           <Route path="/extensions/gfd" element={<GFD />} />

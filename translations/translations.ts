@@ -21,6 +21,7 @@ import { nodebbPlusTranslations } from './nodebb_plus';
 import { notFoundTranslations } from './not_found';
 import { scripfixTranslations } from './scripfix';
 import { iconFixTranslations } from './icon_fix';
+import { screenFixTranslations } from './screen_fix';
 
 export const translations = {
   he: {
@@ -34,6 +35,7 @@ export const translations = {
     ...liveMusicTranslations.he,
     ...qrFixTranslations.he,
     ...iconFixTranslations.he,
+    ...screenFixTranslations.he,
     ...notiforumTranslations.he,
     ...yaminaTranslations.he,
     ...netskinTranslations.he,
@@ -58,6 +60,7 @@ export const translations = {
     ...liveMusicTranslations.en,
     ...qrFixTranslations.en,
     ...iconFixTranslations.en,
+    ...screenFixTranslations.en,
     ...notiforumTranslations.en,
     ...yaminaTranslations.en,
     ...netskinTranslations.en,

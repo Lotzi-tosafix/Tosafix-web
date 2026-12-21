@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Scissors, Music, Activity, QrCode, Layers } from 'lucide-react';
+import { Scissors, Music, Activity, QrCode, Layers, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 
@@ -47,6 +47,14 @@ const nosafixTools = [
     icon: Layers,
     gradient: 'from-sky-500 to-indigo-500',
     shadow: 'shadow-sky-500/20'
+  },
+  {
+    nameKey: 'screenFix',
+    descKey: 'screenFixDescription',
+    path: '/nosafix/screen-fix',
+    icon: ImageIcon,
+    gradient: 'from-cyan-500 to-blue-600',
+    shadow: 'shadow-cyan-500/20'
   }
 ];
 

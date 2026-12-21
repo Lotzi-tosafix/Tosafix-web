@@ -51,6 +51,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     { title: t.fixChecker, description: t.fixCheckerDescription, path: '/nosafix/fix-checker', category: t.nosafix },
     { title: t.qrFix, description: t.qrFixDescription, path: '/nosafix/qr-fix', category: t.nosafix },
     { title: t.iconFix, description: t.iconFixDescription, path: '/nosafix/icon-fix', category: t.nosafix },
+    { title: t.screenFix, description: t.screenFixDescription, path: '/nosafix/screen-fix', category: t.nosafix },
   ];
 
   // Filter logic

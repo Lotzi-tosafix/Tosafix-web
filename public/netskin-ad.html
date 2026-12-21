@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <base target="_blank" />
+    <title>NetSkin Ad</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+        width: 100%;
+      }
+
+      a,
+      img {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        border: 0;
+      }
+
+      .ec-ad {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .ec-ad-credit a {
+        display: inline;
+        width: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ad-root"></div>
+
+    <!--
+      הטמעת EasyClick (ברירת מחדל: header).
+      הדף תומך בפרמטר ?slot=header | ?slot=sidebar | ?slot=story (whitelist קשיח).
+      למעבר סטטי מלא ללא JS דינמי, ניתן להחליף את הסקריפט שלמטה באחת השורות:
+      <script src="https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=285&slot=header"></script>
+      <script src="https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=285&slot=sidebar"></script>
+      <script src="https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=285&slot=story"></script>
+    -->
+    <script>
+      (function () {
+        "use strict";
+
+        var ALLOWED_SLOTS = ["header", "sidebar", "story"];
+        var DEFAULT_SLOT = "header";
+        var params = new URLSearchParams(window.location.search);
+        var rawSlot = params.get("slot");
+        var slot =
+          rawSlot && ALLOWED_SLOTS.indexOf(rawSlot) !== -1
+            ? rawSlot
+            : DEFAULT_SLOT;
+
+        var readySent = false;
+        var observer = null;
+
+        function notifyReady() {
+          if (readySent) {
+            return;
+          }
+          readySent = true;
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(
+                { source: "netskin-ad", status: "ready", slot: slot },
+                "*"
+              );
+            }
+          } catch (e) {
+            // Silently ignore postMessage errors
+          }
+        }
+
+        function checkImage(img) {
+          if (readySent || !img) {
+            return;
+          }
+          if (img.complete && img.naturalWidth > 0) {
+            notifyReady();
+            return;
+          }
+          if (img.dataset.nsWatched) {
+            return;
+          }
+          img.dataset.nsWatched = "1";
+          img.addEventListener(
+            "load",
+            function () {
+              if (img.naturalWidth > 0) {
+                notifyReady();
+              }
+            },
+            { once: true }
+          );
+        }
+
+        function scanImages() {
+          if (readySent) {
+            return;
+          }
+          var images = document.querySelectorAll("img");
+          for (var i = 0; i < images.length; i++) {
+            checkImage(images[i]);
+            if (readySent) {
+              return;
+            }
+          }
+        }
+
+        if ("MutationObserver" in window) {
+          observer = new MutationObserver(function () {
+            scanImages();
+          });
+          observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["src"],
+          });
+        }
+
+        // Load EasyClick ad script for the validated slot.
+        // ads.js reads its own src via document.currentScript and inserts the ad right after it.
+        var adRoot = document.getElementById("ad-root");
+        var adScript = document.createElement("script");
+        adScript.src =
+          "https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=285&slot=" +
+          encodeURIComponent(slot);
+        adRoot.appendChild(adScript);
+
+        scanImages();
+      })();
+    </script>
+  </body>
+</html>

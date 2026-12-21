@@ -3,7 +3,7 @@ import React, { scale } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Scissors, Music, Activity, QrCode, Layers } from 'lucide-react';
+import { Scissors, Music, Activity, QrCode, Layers, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
 import AdSlot from '../components/ads/AdSlot';
@@ -43,6 +43,13 @@ const tools = [
     path: '/nosafix/icon-fix',
     icon: Layers,
     gradient: 'from-sky-500 to-indigo-500'
+  },
+  {
+    nameKey: 'screenFix',
+    descKey: 'screenFixDescription',
+    path: '/nosafix/screen-fix',
+    icon: ImageIcon,
+    gradient: 'from-cyan-500 to-blue-600'
   }
 ];
 
@@ -100,8 +107,9 @@ export default function Nosafix() {
               const isMusic = tool.nameKey === 'liveMusic';
               const isQr = tool.nameKey === 'qrFix';
               const isIcon = tool.nameKey === 'iconFix';
+              const isScreen = tool.nameKey === 'screenFix';
               
-              const iconColor = isCutfix ? 'text-secondary' : isMusic ? 'text-rose-500' : isQr ? 'text-violet-500' : isIcon ? 'text-sky-500' : 'text-blue-500';
+              const iconColor = isCutfix ? 'text-secondary' : isMusic ? 'text-rose-500' : isQr ? 'text-violet-500' : isIcon ? 'text-sky-500' : isScreen ? 'text-cyan-500' : 'text-blue-500';
 
               return (
                 <motion.div key={tool.nameKey} variants={itemVariants} className="flex">
