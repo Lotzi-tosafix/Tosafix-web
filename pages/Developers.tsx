@@ -3,12 +3,14 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { useLocation } from 'react-router-dom';
-import { Code2, Server, FileJson, Check, Copy, Timer, BookUser, Wrench, Github, Scissors, ExternalLink, Shield } from 'lucide-react';
+import { Code2, Server, FileJson, Check, Copy, Timer, BookUser, Wrench, Github, Scissors, Shield, AlertTriangle, Activity, Info } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
 import AdSlot from '../components/ads/AdSlot';
 
-const BACKEND_API_URL = 'https://lotzi-fix-remover.hf.space/api/remove-background';
+const BACKEND_BASE_URL = 'https://lotzi-fix-remover.hf.space';
+const BACKEND_API_URL = `${BACKEND_BASE_URL}/api/remove-background`;
+const BACKEND_ASYNC_API_URL = `${BACKEND_BASE_URL}/api/remove-background/async`;
 
 const CopyAction = ({ text, className = "", size = 16 }: { text: string, className?: string, size?: number }) => {
   const [copied, setCopied] = useState(false);
@@ -57,7 +59,7 @@ const CodeBlock = ({ code, language }: { code: string; language: string }) => {
           {copied ? t.copied : t.copy}
         </button>
       </div>
-      <pre className="p-5 text-sm text-[#D4D4D4] overflow-x-auto font-mono leading-relaxed">
+      <pre dir="ltr" className="p-5 text-sm text-[#D4D4D4] overflow-x-auto font-mono leading-relaxed text-left">
         <code className={`language-${language}`}>{code}</code>
       </pre>
     </div>
@@ -113,35 +115,134 @@ export default function Developers() {
     }, 1000);
   };
 
-  const jsCode = `const imageFile = document.querySelector('input[type="file"]').files[0];
+  const jsSyncCode = isHebrew
+    ? `const imageFile = document.querySelector('input[type="file"]').files[0];
 const formData = new FormData();
 formData.append('file', imageFile);
+formData.append('mode', 'fast'); // או 'pro' (ל-'pro' מומלץ להשתמש במסלול האסינכרוני)
 
-fetch('${BACKEND_API_URL}', {
+const response = await fetch('${BACKEND_API_URL}', {
   method: 'POST',
   body: formData,
-})
-.then(response => {
-  if (!response.ok) {
-    throw new Error('Network response was not ok');
-  }
-  return response.blob();
-})
-.then(imageBlob => {
-  // Create a URL for the blob
-  const imageUrl = URL.createObjectURL(imageBlob);
-  // You can now use this URL, e.g., set it as the src of an <img> tag
-  const imageElement = document.createElement('img');
-  imageElement.src = imageUrl;
-  document.body.appendChild(imageElement);
-})
-.catch(error => {
-  console.error('There was a problem with the fetch operation:', error);
-});`;
+});
+
+if (!response.ok) {
+  const err = await response.json().catch(() => ({}));
+  throw new Error(err.error || \`Server error: \${response.status}\`);
+}
+
+const imageBlob = await response.blob();
+const imageUrl = URL.createObjectURL(imageBlob);
+const img = document.createElement('img');
+img.src = imageUrl;
+document.body.appendChild(img);`
+    : `const imageFile = document.querySelector('input[type="file"]').files[0];
+const formData = new FormData();
+formData.append('file', imageFile);
+formData.append('mode', 'fast'); // or 'pro' (use the async flow for 'pro')
+
+const response = await fetch('${BACKEND_API_URL}', {
+  method: 'POST',
+  body: formData,
+});
+
+if (!response.ok) {
+  const err = await response.json().catch(() => ({}));
+  throw new Error(err.error || \`Server error: \${response.status}\`);
+}
+
+const imageBlob = await response.blob();
+const imageUrl = URL.createObjectURL(imageBlob);
+const img = document.createElement('img');
+img.src = imageUrl;
+document.body.appendChild(img);`;
+
+  const jsAsyncCode = isHebrew
+    ? `const imageFile = document.querySelector('input[type="file"]').files[0];
+const formData = new FormData();
+formData.append('file', imageFile);
+formData.append('mode', 'pro');
+
+// 1. שליחת המשימה
+const createRes = await fetch('${BACKEND_ASYNC_API_URL}', {
+  method: 'POST',
+  body: formData,
+});
+if (!createRes.ok) throw new Error('Failed to create job');
+const { job_id } = await createRes.json();
+
+// 2. בדיקת סטטוס כל 2 שניות
+while (true) {
+  await new Promise((r) => setTimeout(r, 2000));
+  const statusRes = await fetch(\`${BACKEND_BASE_URL}/api/jobs/\${job_id}\`);
+  const data = await statusRes.json();
+
+  if (data.status === 'done') break;
+  if (data.status === 'error') throw new Error(data.error || 'Processing failed');
+}
+
+// 3. הורדת קובץ ה-PNG המוכן
+const resultRes = await fetch(\`${BACKEND_BASE_URL}/api/jobs/\${job_id}/result\`);
+const imageBlob = await resultRes.blob();
+const imageUrl = URL.createObjectURL(imageBlob);`
+    : `const imageFile = document.querySelector('input[type="file"]').files[0];
+const formData = new FormData();
+formData.append('file', imageFile);
+formData.append('mode', 'pro');
+
+// 1. Create job
+const createRes = await fetch('${BACKEND_ASYNC_API_URL}', {
+  method: 'POST',
+  body: formData,
+});
+if (!createRes.ok) throw new Error('Failed to create job');
+const { job_id } = await createRes.json();
+
+// 2. Poll status every 2 seconds
+while (true) {
+  await new Promise((r) => setTimeout(r, 2000));
+  const statusRes = await fetch(\`${BACKEND_BASE_URL}/api/jobs/\${job_id}\`);
+  const data = await statusRes.json();
+
+  if (data.status === 'done') break;
+  if (data.status === 'error') throw new Error(data.error || 'Processing failed');
+}
+
+// 3. Download the finished PNG file
+const resultRes = await fetch(\`${BACKEND_BASE_URL}/api/jobs/\${job_id}/result\`);
+const imageBlob = await resultRes.blob();
+const imageUrl = URL.createObjectURL(imageBlob);`;
 
   const curlCode = `curl -X POST \\
   -F "file=@/path/to/your/image.jpg" \\
+  -F "mode=fast" \\
   ${BACKEND_API_URL} \\
+  --output processed_image.png`;
+
+  const curlAsyncCode = isHebrew
+    ? `# 1. יצירת משימה (מחזיר job_id)
+curl -X POST \\
+  -F "file=@/path/to/your/image.jpg" \\
+  -F "mode=pro" \\
+  ${BACKEND_ASYNC_API_URL}
+
+# 2. בדיקת סטטוס עד שמתקבל "status": "done"
+curl ${BACKEND_BASE_URL}/api/jobs/<JOB_ID>
+
+# 3. הורדת התמונה המוכנה
+curl ${BACKEND_BASE_URL}/api/jobs/<JOB_ID>/result \\
+  --output processed_image.png`
+    : `# 1. Create job (returns job_id)
+curl -X POST \\
+  -F "file=@/path/to/your/image.jpg" \\
+  -F "mode=pro" \\
+  ${BACKEND_ASYNC_API_URL}
+
+# 2. Poll status until "status": "done"
+curl ${BACKEND_BASE_URL}/api/jobs/<JOB_ID>
+
+# 3. Download the finished image
+curl ${BACKEND_BASE_URL}/api/jobs/<JOB_ID>/result \\
   --output processed_image.png`;
   
   const autoEmbedScriptCode = `<script>
@@ -192,17 +293,33 @@ fetch('${BACKEND_API_URL}', {
 </iframe>`;
 
   // Structured strings for copy buttons
-  const endpointUrl = BACKEND_API_URL;
-  const bodyText = `${t.fieldName}: ${t.file}\n${t.fieldDesc}\n${t.supportedFormats}: PNG, JPG/JPEG, WEBP\n${t.fileSizeLimit}: 10MB`;
-  const successText = `${t.statusCode}: 200 OK\n${t.contentType}: image/png\n${t.responseBody}: ${t.responseBodyDesc}`;
-  const errorText = `400 Bad Request: ${t.error400}\n500 Internal Server Error: ${t.error500}`;
+  const bodyText = `file (${t.fieldRequired}): ${t.fieldDesc}\nmode (${t.fieldOptional}): ${t.modeFieldDesc}\n  - "fast": ${t.modeFastDesc}\n  - "pro": ${t.modeProDesc}\n${t.supportedFormats}: ${t.supportedFormatsValue}\n${t.fileSizeLimit}: ${t.fileSizeLimitValue}\n${t.serverProcessingLabel}: ${t.serverProcessingValue}`;
+  const successText = `${t.statusCode}: 200 OK\n${t.contentType}: image/png\n${t.responseBody}: ${t.responseBodyDesc}\n${t.responseHeaders}: ${t.responseHeadersDesc}`;
+  const errorText = `400 Bad Request: ${t.error400}\n404 Not Found: ${t.error404}\n409 Conflict: ${t.error409}\n413 Payload Too Large: ${t.error413}\n500 Internal Server Error: ${t.error500}`;
 
   // Full Documentation Strings
   const cutfixFullDoc = `${t.cutfixApiTitle}
 ${t.cutfixApiDesc}
 
-${t.endpoint}: ${endpointUrl}
-${t.method}: POST
+${t.overviewTitle}:
+${t.baseUrl}: ${BACKEND_BASE_URL}
+${t.fileSizeLimit}: ${t.fileSizeLimitValue}
+${t.supportedFormats}: ${t.supportedFormatsValue}
+${t.serverProcessingLabel}: ${t.serverProcessingValue}
+${t.infraNoteTitle}: ${t.infraNoteDesc}
+
+${t.syncMethodTitle}:
+POST ${BACKEND_API_URL} -> 200 OK (image/png, X-Model-Used, X-Processing-Time)
+${t.syncProWarning}
+
+${t.asyncMethodTitle}:
+1. POST ${BACKEND_ASYNC_API_URL} -> 202 Accepted { "job_id": "...", "status": "queued" }
+2. GET ${BACKEND_BASE_URL}/api/jobs/<job_id> -> 200 OK { "job_id": "...", "status": "queued" | "processing" | "done" | "error" }
+3. GET ${BACKEND_BASE_URL}/api/jobs/<job_id>/result -> 200 OK (image/png, X-Model-Used, X-Processing-Time)
+${t.asyncRetentionNote}
+
+${t.healthCheckTitle}:
+GET ${BACKEND_BASE_URL}/ -> 200 OK { "status": "ok", "active_mode": "...", "available_modes": ["fast", "pro"] }
 
 ${t.body}:
 ${bodyText}
@@ -316,71 +433,243 @@ ${enIframeCode}`;
                 </div>
 
                 <div className="space-y-8">
-                  <div>
-                    <h3 className="text-lg font-bold mb-3 text-text-dark dark:text-text-light flex items-center gap-2">
-                        <Server size={20} className="text-primary" /> {t.endpoint}
+                  {/* 1. Overview & Limits */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-bold text-text-dark dark:text-text-light flex items-center gap-2">
+                      <Server size={20} className="text-primary" /> {t.overviewTitle}
                     </h3>
-                    <div className="relative group">
-                        <code className="block text-xs bg-white/50 dark:bg-black/30 p-3 rounded-xl text-accent dark:text-primary break-all border border-white/20 font-mono pr-12 rtl:pl-12 rtl:pr-4">
-                            {endpointUrl}
+
+                    <div className="relative flex items-center gap-2 bg-white/50 dark:bg-black/30 p-2 ps-3 pe-2 rounded-xl border border-white/20">
+                      <span className="text-xs font-bold text-text-dark/70 dark:text-text-light/70 shrink-0">{t.baseUrl}:</span>
+                      <code dir="ltr" className="text-xs text-accent dark:text-primary break-all font-mono text-left flex-1">
+                        {BACKEND_BASE_URL}
+                      </code>
+                      <CopyAction text={BACKEND_BASE_URL} size={14} className="shrink-0" />
+                    </div>
+
+                    <ul className="bg-white/40 dark:bg-black/20 p-4 rounded-2xl space-y-2.5 border border-white/20 text-sm">
+                      <li className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                        <span className="font-bold shrink-0">{t.fileSizeLimit}:</span>
+                        <span className="font-semibold text-text-dark dark:text-text-light">{t.fileSizeLimitValue}</span>
+                      </li>
+                      <li className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                        <span className="font-bold shrink-0">{t.supportedFormats}:</span>
+                        <span className="text-text-dark/80 dark:text-text-light/80">{t.supportedFormatsValue}</span>
+                      </li>
+                      <li className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+                        <span className="font-bold shrink-0">{t.serverProcessingLabel}:</span>
+                        <span className="text-text-dark/80 dark:text-text-light/80">{t.serverProcessingValue}</span>
+                      </li>
+                      <li className="pt-2 border-t border-black/5 dark:border-white/10 space-y-1.5">
+                        <div className="font-bold text-text-dark dark:text-text-light">{t.qualityModesTitle}:</div>
+                        <ul className="space-y-1.5 text-xs text-text-dark/85 dark:text-text-light/85 ps-3">
+                          <li className="flex flex-wrap items-baseline gap-1.5">
+                            <code dir="ltr" className="bg-white/70 dark:bg-white/10 px-1.5 py-0.5 rounded font-mono font-bold">"fast"</code>
+                            <span>— {t.modeFastDesc}</span>
+                          </li>
+                          <li className="flex flex-wrap items-baseline gap-1.5">
+                            <code dir="ltr" className="bg-white/70 dark:bg-white/10 px-1.5 py-0.5 rounded font-mono font-bold">"pro"</code>
+                            <span>— {t.modeProDesc}</span>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+
+                    <div className="bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-blue-900 dark:text-blue-200">
+                      <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-bold">{t.infraNoteTitle}: </span>
+                        <span>{t.infraNoteDesc}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 2A. Method 1: Synchronous API */}
+                  <div className="bg-white/40 dark:bg-black/20 p-5 rounded-2xl border border-white/30 dark:border-white/10 space-y-4">
+                    <h3 className="text-lg font-bold text-text-dark dark:text-text-light">{t.syncMethodTitle}</h3>
+
+                    <div dir="ltr" className="flex items-center gap-2 bg-white/70 dark:bg-black/40 p-2 px-3 rounded-xl border border-white/20">
+                      <span className="inline-block px-2 py-0.5 text-[11px] font-bold text-green-800 bg-green-200 dark:bg-green-900/50 dark:text-green-300 rounded-md shrink-0">POST</span>
+                      <code className="text-xs text-accent dark:text-primary break-all font-mono flex-1 text-left">
+                        {BACKEND_API_URL}
+                      </code>
+                      <CopyAction text={BACKEND_API_URL} size={14} className="shrink-0" />
+                    </div>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="text-xs font-mono text-text-dark/70 dark:text-text-light/70" dir="ltr">
+                        Content-Type: multipart/form-data
+                      </div>
+                      <div className="overflow-x-auto rounded-xl border border-black/5 dark:border-white/10">
+                        <table dir="ltr" className="w-full text-xs text-left bg-white/60 dark:bg-black/25">
+                          <thead className="bg-black/5 dark:bg-white/5 text-text-dark dark:text-text-light">
+                            <tr>
+                              <th className="px-3 py-2 font-bold">Field</th>
+                              <th className="px-3 py-2 font-bold">Required</th>
+                              <th className={`px-3 py-2 font-bold ${isHebrew ? 'text-right' : 'text-left'}`}>{isHebrew ? 'תיאור' : 'Description'}</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-black/5 dark:divide-white/10 text-text-dark/85 dark:text-text-light/85">
+                            <tr>
+                              <td className="px-3 py-2 font-mono font-bold whitespace-nowrap">file</td>
+                              <td className="px-3 py-2 whitespace-nowrap">{t.fieldRequired}</td>
+                              <td className={`px-3 py-2 ${isHebrew ? 'text-right' : 'text-left'}`} dir={isHebrew ? 'rtl' : 'ltr'}>{t.fieldDesc}</td>
+                            </tr>
+                            <tr>
+                              <td className="px-3 py-2 font-mono font-bold whitespace-nowrap">mode</td>
+                              <td className="px-3 py-2 whitespace-nowrap">{t.fieldOptional}</td>
+                              <td className={`px-3 py-2 ${isHebrew ? 'text-right' : 'text-left'}`} dir={isHebrew ? 'rtl' : 'ltr'}>{t.modeFieldDesc}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className="bg-amber-50/90 dark:bg-amber-900/25 border border-amber-300/70 dark:border-amber-700/50 rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                      <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      <span>{t.syncProWarning}</span>
+                    </div>
+
+                    <div className="text-xs sm:text-sm bg-white/50 dark:bg-black/25 p-3.5 rounded-xl border border-white/20 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold">{t.statusCode}:</span>
+                        <code dir="ltr" className="text-xs bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 px-1.5 py-0.5 rounded font-mono font-bold">200 OK</code>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold">{t.contentType}:</span>
+                        <code dir="ltr" className="text-xs bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded font-mono">image/png</code>
+                        <span className="text-text-dark/80 dark:text-text-light/80">— {t.responseBodyDesc}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold">{t.responseHeaders}:</span>
+                        <code dir="ltr" className="text-xs bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded font-mono">X-Model-Used</code>
+                        <code dir="ltr" className="text-xs bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded font-mono">X-Processing-Time</code>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 2B. Method 2: Asynchronous API (Job + Polling) */}
+                  <div className="bg-primary/5 dark:bg-primary/10 p-5 rounded-2xl border border-primary/20 space-y-4">
+                    <h3 className="text-lg font-bold text-text-dark dark:text-text-light">{t.asyncMethodTitle}</h3>
+
+                    <div className="space-y-3 text-sm">
+                      {/* Step 1 */}
+                      <div className="bg-white/60 dark:bg-black/25 p-4 rounded-xl border border-white/30 dark:border-white/10 space-y-2">
+                        <div className="font-bold text-text-dark dark:text-text-light">{t.asyncStep1Title}</div>
+                        <div dir="ltr" className="flex items-center gap-2 bg-white/70 dark:bg-black/40 p-2 px-3 rounded-lg">
+                          <span className="inline-block px-2 py-0.5 text-[11px] font-bold text-green-800 bg-green-200 dark:bg-green-900/50 dark:text-green-300 rounded-md shrink-0">POST</span>
+                          <code className="text-xs text-accent dark:text-primary break-all font-mono flex-1 text-left">
+                            {BACKEND_ASYNC_API_URL}
+                          </code>
+                          <CopyAction text={BACKEND_ASYNC_API_URL} size={14} className="shrink-0" />
+                        </div>
+                        <p className="text-xs text-text-dark/80 dark:text-text-light/80">{t.asyncStep1Desc}</p>
+                        <code dir="ltr" className="block text-xs bg-black/5 dark:bg-white/5 p-2.5 rounded-lg font-mono text-text-dark dark:text-text-light text-left overflow-x-auto">
+                          {`{ "job_id": "...", "status": "queued" }`}
                         </code>
+                      </div>
+
+                      {/* Step 2 */}
+                      <div className="bg-white/60 dark:bg-black/25 p-4 rounded-xl border border-white/30 dark:border-white/10 space-y-2">
+                        <div className="font-bold text-text-dark dark:text-text-light">{t.asyncStep2Title}</div>
+                        <div dir="ltr" className="flex items-center gap-2 bg-white/70 dark:bg-black/40 p-2 px-3 rounded-lg">
+                          <span className="inline-block px-2 py-0.5 text-[11px] font-bold text-blue-800 bg-blue-200 dark:bg-blue-900/50 dark:text-blue-300 rounded-md shrink-0">GET</span>
+                          <code className="text-xs text-accent dark:text-primary break-all font-mono flex-1 text-left">
+                            {`${BACKEND_BASE_URL}/api/jobs/<job_id>`}
+                          </code>
+                          <CopyAction text={`${BACKEND_BASE_URL}/api/jobs/<job_id>`} size={14} className="shrink-0" />
+                        </div>
+                        <p className="text-xs text-text-dark/80 dark:text-text-light/80">{t.asyncStep2Desc}</p>
+                        <div className="space-y-1.5 text-xs">
+                          <div>
+                            <div className="font-semibold text-text-dark/80 dark:text-text-light/80 mb-0.5">{t.statusQueuedLabel}:</div>
+                            <code dir="ltr" className="block bg-black/5 dark:bg-white/5 p-2 rounded-lg font-mono text-text-dark dark:text-text-light text-left overflow-x-auto">
+                              {`{ "job_id": "...", "status": "queued" | "processing" }`}
+                            </code>
+                          </div>
+                          <div>
+                            <div className="font-semibold text-text-dark/80 dark:text-text-light/80 mb-0.5">{t.statusDoneLabel}:</div>
+                            <code dir="ltr" className="block bg-black/5 dark:bg-white/5 p-2 rounded-lg font-mono text-text-dark dark:text-text-light text-left overflow-x-auto">
+                              {`{ "job_id": "...", "status": "done", "model_used": "...", "processing_time": "..." }`}
+                            </code>
+                          </div>
+                          <div>
+                            <div className="font-semibold text-text-dark/80 dark:text-text-light/80 mb-0.5">{t.statusErrorLabel}:</div>
+                            <code dir="ltr" className="block bg-black/5 dark:bg-white/5 p-2 rounded-lg font-mono text-text-dark dark:text-text-light text-left overflow-x-auto">
+                              {`{ "job_id": "...", "status": "error", "error": "..." }`}
+                            </code>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Step 3 */}
+                      <div className="bg-white/60 dark:bg-black/25 p-4 rounded-xl border border-white/30 dark:border-white/10 space-y-2">
+                        <div className="font-bold text-text-dark dark:text-text-light">{t.asyncStep3Title}</div>
+                        <div dir="ltr" className="flex items-center gap-2 bg-white/70 dark:bg-black/40 p-2 px-3 rounded-lg">
+                          <span className="inline-block px-2 py-0.5 text-[11px] font-bold text-blue-800 bg-blue-200 dark:bg-blue-900/50 dark:text-blue-300 rounded-md shrink-0">GET</span>
+                          <code className="text-xs text-accent dark:text-primary break-all font-mono flex-1 text-left">
+                            {`${BACKEND_BASE_URL}/api/jobs/<job_id>/result`}
+                          </code>
+                          <CopyAction text={`${BACKEND_BASE_URL}/api/jobs/<job_id>/result`} size={14} className="shrink-0" />
+                        </div>
+                        <p className="text-xs text-text-dark/80 dark:text-text-light/80">{t.asyncStep3Desc}</p>
+                        <p className="text-xs text-text-dark/65 dark:text-text-light/65 italic">{t.asyncRetentionNote}</p>
+                      </div>
                     </div>
                   </div>
-                  
-                  <div>
-                    <h3 className="text-lg font-bold mb-3 text-text-dark dark:text-text-light flex items-center gap-2">
-                        {t.method}
+
+                  {/* 2C. Health Check / Wake-up */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-bold text-text-dark dark:text-text-light flex items-center gap-2">
+                      <Activity size={20} className="text-primary" /> {t.healthCheckTitle}
                     </h3>
-                    <div className="flex items-center gap-3">
-                        <span className="inline-block px-3 py-1 text-xs font-bold text-green-800 bg-green-200 dark:bg-green-900/50 dark:text-green-300 rounded-full shadow-sm border border-green-300/50">POST</span>
+                    <div dir="ltr" className="flex items-center gap-2 bg-white/50 dark:bg-black/30 p-2 px-3 rounded-xl border border-white/20">
+                      <span className="inline-block px-2 py-0.5 text-[11px] font-bold text-blue-800 bg-blue-200 dark:bg-blue-900/50 dark:text-blue-300 rounded-md shrink-0">GET</span>
+                      <code className="text-xs text-accent dark:text-primary break-all font-mono flex-1 text-left">
+                        {`${BACKEND_BASE_URL}/`}
+                      </code>
+                      <CopyAction text={`${BACKEND_BASE_URL}/`} size={14} className="shrink-0" />
                     </div>
+                    <p className="text-xs text-text-dark/75 dark:text-text-light/75">{t.healthCheckDesc}</p>
+                    <code dir="ltr" className="block text-xs bg-white/50 dark:bg-black/25 p-3 rounded-xl border border-white/20 font-mono text-text-dark dark:text-text-light text-left overflow-x-auto">
+                      {`{ "status": "ok", "active_mode": "...", "available_modes": ["fast", "pro"] }`}
+                    </code>
                   </div>
 
+                  {/* 3. Error Responses */}
                   <div>
-                    <div className="flex items-center gap-2 mb-3">
-                        <h3 className="text-lg font-bold text-text-dark dark:text-text-light flex items-center gap-2">
-                            <FileJson size={20} className="text-primary" /> {t.body}
-                        </h3>
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="text-lg font-bold text-text-dark dark:text-text-light flex items-center gap-2">
+                        <FileJson size={20} className="text-primary" /> {t.errorResponse}
+                      </h3>
                     </div>
-                    <p className="text-sm text-text-dark/80 dark:text-text-light/80 mb-3 font-light">{t.bodyDesc}</p>
-                    <ul className="bg-white/40 dark:bg-black/20 p-4 rounded-2xl space-y-2 border border-white/20 text-sm">
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.fieldName}:</span> <code className="text-xs bg-white/50 dark:bg-white/10 px-2 py-0.5 rounded font-mono">{t.file}</code></li>
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.fieldDesc}</span></li>
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.supportedFormats}:</span> PNG, JPG/JPEG, WEBP</li>
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.fileSizeLimit}:</span> 10MB</li>
+                    <p className="text-sm text-text-dark/80 dark:text-text-light/80 mb-3 font-light">
+                      {t.errorResponseDesc} <code dir="ltr" className="text-xs bg-black/5 dark:bg-white/10 px-2 py-0.5 rounded font-mono">{`{ "error": "..." }`}</code>
+                    </p>
+                    <ul className="bg-red-50/50 dark:bg-red-900/10 p-4 rounded-2xl space-y-2.5 border border-red-200 dark:border-red-800/30 text-red-800 dark:text-red-200 text-sm">
+                      <li className="flex flex-wrap items-start gap-2"><code dir="ltr" className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold shrink-0">400 Bad Request</code> <span>{t.error400}</span></li>
+                      <li className="flex flex-wrap items-start gap-2"><code dir="ltr" className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold shrink-0">404 Not Found</code> <span>{t.error404}</span></li>
+                      <li className="flex flex-wrap items-start gap-2"><code dir="ltr" className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold shrink-0">409 Conflict</code> <span>{t.error409}</span></li>
+                      <li className="flex flex-wrap items-start gap-2"><code dir="ltr" className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold shrink-0">413 Payload Too Large</code> <span>{t.error413}</span></li>
+                      <li className="flex flex-wrap items-start gap-2"><code dir="ltr" className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold shrink-0">500 Internal Server Error</code> <span>{t.error500}</span></li>
                     </ul>
                   </div>
 
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                        <h3 className="text-lg font-bold text-text-dark dark:text-text-light">{t.successResponse}</h3>
-                    </div>
-                    <p className="text-sm text-text-dark/80 dark:text-text-light/80 mb-3 font-light">{t.successResponseDesc}</p>
-                    <ul className="bg-white/40 dark:bg-black/20 p-4 rounded-2xl space-y-2 border border-white/20 text-sm">
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.statusCode}:</span> <code className="text-xs bg-white/50 dark:bg-white/10 px-2 py-0.5 rounded font-mono">200 OK</code></li>
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.contentType}:</span> <code className="text-xs bg-white/50 dark:bg-white/10 px-2 py-0.5 rounded font-mono">image/png</code></li>
-                      <li className="flex items-center gap-2"><span className="font-bold w-28">{t.responseBody}:</span> {t.responseBodyDesc}</li>
-                    </ul>
-                  </div>
-
-                   <div>
-                    <div className="flex items-center gap-2 mb-3">
-                        <h3 className="text-lg font-bold text-text-dark dark:text-text-light">{t.errorResponse}</h3>
-                    </div>
-                    <ul className="bg-red-50/50 dark:bg-red-900/10 p-4 rounded-2xl space-y-2 border border-red-200 dark:border-red-800/30 text-red-800 dark:text-red-200 text-sm">
-                      <li className="flex items-start gap-2"><code className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold">400 Bad Request:</code> {t.error400}</li>
-                      <li className="flex items-start gap-2"><code className="text-xs bg-red-100 dark:bg-red-900/40 px-2 py-0.5 rounded font-mono font-bold">500 Internal Server Error:</code> {t.error500}</li>
-                    </ul>
-                  </div>
-
+                  {/* 4. Code Examples */}
                   <div>
                     <h3 className="text-lg font-bold mb-3 text-text-dark dark:text-text-light flex items-center gap-2"><Code2 size={20} className="text-primary" />{t.codeExamples}</h3>
-                    
-                    <h4 className="text-sm font-bold mt-4 mb-2 text-text-dark dark:text-text-light">{t.jsExample}</h4>
-                    <CodeBlock code={jsCode} language="javascript" />
-                    
+
+                    <h4 className="text-sm font-bold mt-4 mb-2 text-text-dark dark:text-text-light">{t.jsSyncExample}</h4>
+                    <CodeBlock code={jsSyncCode} language="javascript" />
+
+                    <h4 className="text-sm font-bold mt-6 mb-2 text-text-dark dark:text-text-light">{t.jsAsyncExample}</h4>
+                    <CodeBlock code={jsAsyncCode} language="javascript" />
+
                     <h4 className="text-sm font-bold mt-6 mb-2 text-text-dark dark:text-text-light">{t.curlExample}</h4>
                     <CodeBlock code={curlCode} language="bash" />
+
+                    <h4 className="text-sm font-bold mt-6 mb-2 text-text-dark dark:text-text-light">{t.curlAsyncExample}</h4>
+                    <CodeBlock code={curlAsyncCode} language="bash" />
                   </div>
                 </div>
               </motion.section>
