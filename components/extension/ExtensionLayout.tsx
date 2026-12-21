@@ -6,7 +6,7 @@ import { Download, Lock, ExternalLink, Copy, FileDown, Star, Users, Terminal } f
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 import { Link } from 'react-router-dom';
-import ClikoraAd from '../ads/ClikoraAd';
+import AdSlot from '../ads/AdSlot';
 
 interface Feature {
   title: string;
@@ -304,7 +304,7 @@ export default function ExtensionLayout({
 
       {/* Ad Slot: Flexible Card before Installation */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <ClikoraAd variant="flexible" accentColor={accentColor} />
+        <AdSlot variant="flexible" accentColor={accentColor} />
       </div>
 
       {/* Installation Section */}
@@ -363,7 +363,7 @@ export default function ExtensionLayout({
 
       {/* Subtle Secondary Text Ad */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
-        <ClikoraAd variant="text" accentColor={accentColor} />
+        <AdSlot variant="text" accentColor={accentColor} />
       </div>
     </div>
   );

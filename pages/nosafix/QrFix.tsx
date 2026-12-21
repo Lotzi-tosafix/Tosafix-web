@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { useToolTracker } from '../../hooks/useToolTracker';
 import { ToolRating } from '../../components/ToolRating';
-import ClikoraAd from '../../components/ads/ClikoraAd';
+import AdSlot from '../../components/ads/AdSlot';
 
 type QrType = 'url' | 'text' | 'wifi' | 'whatsapp' | 'email' | 'vcard' | 'crypto' | 'sms';
 type FrameType = 'none' | 'phone' | 'bubble-top' | 'polite';
@@ -1450,12 +1450,12 @@ const QrFix: React.FC = () => {
               </p>
             </div>
 
-            <ClikoraAd variant="rectangle" accentColor="#7C3AED" />
+            <AdSlot variant="rectangle" accentColor="#7C3AED" />
           </aside>
         </div>
 
         <div className="mt-8">
-          <ClikoraAd variant="text" accentColor="#4F46E5" />
+          <AdSlot variant="text" accentColor="#4F46E5" />
         </div>
       </div>
     </div>

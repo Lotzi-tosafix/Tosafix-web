@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { useToolTracker } from '../../hooks/useToolTracker';
 import { ToolRating } from '../../components/ToolRating';
-import ClikoraAd from '../../components/ads/ClikoraAd';
+import AdSlot from '../../components/ads/AdSlot';
 
 type Action = 'remove-bg' | 'trim-only';
 type QualityMode = 'fast' | 'pro';
@@ -1291,7 +1291,7 @@ const Cutfix: React.FC = () => {
         </main>
 
         <div className="mt-8">
-          <ClikoraAd variant="responsiveBanner" accentColor="#916ED1" />
+          <AdSlot variant="responsiveBanner" accentColor="#916ED1" />
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Send, CheckCircle, User, MessageSquare, AlertCircle, Phone, Info } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
-import ClikoraAd from '../components/ads/ClikoraAd';
+import AdSlot from '../components/ads/AdSlot';
 
 export default function Contact() {
   const { language } = useLanguage();
@@ -203,7 +203,7 @@ export default function Contact() {
           </motion.div>
 
           <div className="mt-8">
-            <ClikoraAd variant="responsiveBanner" accentColor="#0284C7" />
+            <AdSlot variant="responsiveBanner" accentColor="#0284C7" />
           </div>
         </div>
       </div>

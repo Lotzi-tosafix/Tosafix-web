@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { FileText } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
-import ClikoraAd from '../components/ads/ClikoraAd';
+import AdSlot from '../components/ads/AdSlot';
 
 export default function Terms() {
   const { language } = useLanguage();
@@ -59,7 +59,7 @@ export default function Terms() {
           </motion.div>
 
           <div className="mt-8">
-            <ClikoraAd variant="text" accentColor="#916ED1" />
+            <AdSlot variant="text" accentColor="#916ED1" />
           </div>
         </div>
       </div>

@@ -23,7 +23,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 import { useToolTracker } from '../../hooks/useToolTracker';
 import { ToolRating } from '../../components/ToolRating';
-import ClikoraAd from '../../components/ads/ClikoraAd';
+import AdSlot from '../../components/ads/AdSlot';
 
 type TestStatus = 'idle' | 'running' | 'success' | 'warning' | 'error' | 'skipped';
 
@@ -1213,7 +1213,7 @@ const FixChecker = () => {
         </section>
 
         <div className="pt-2">
-          <ClikoraAd variant="responsiveBanner" accentColor="#0284C7" />
+          <AdSlot variant="responsiveBanner" accentColor="#0284C7" />
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Shield } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
-import ClikoraAd from '../components/ads/ClikoraAd';
+import AdSlot from '../components/ads/AdSlot';
 
 export default function Privacy() {
   const { language } = useLanguage();
@@ -61,7 +61,7 @@ export default function Privacy() {
           </motion.div>
 
           <div className="mt-8">
-            <ClikoraAd variant="text" accentColor="#0284C7" />
+            <AdSlot variant="text" accentColor="#0284C7" />
           </div>
         </div>
       </div>

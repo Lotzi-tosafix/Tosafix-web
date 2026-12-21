@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { Code2, Server, FileJson, Check, Copy, Timer, BookUser, Wrench, Github, Scissors, ExternalLink, Shield } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
-import ClikoraAd from '../components/ads/ClikoraAd';
+import AdSlot from '../components/ads/AdSlot';
 
 const BACKEND_API_URL = 'https://lotzi-fix-remover.hf.space/api/remove-background';
 
@@ -288,7 +288,7 @@ ${enIframeCode}`;
               </div>
 
               <div className="hidden lg:block">
-                <ClikoraAd variant="rectangle" accentColor="#059669" />
+                <AdSlot variant="story" accentColor="#059669" />
               </div>
             </aside>
 
@@ -491,10 +491,10 @@ ${enIframeCode}`;
               </motion.section>
 
               <div className="lg:hidden">
-                <ClikoraAd variant="responsiveBanner" accentColor="#2563EB" />
+                <AdSlot variant="responsiveBanner" accentColor="#2563EB" />
               </div>
               <div className="hidden lg:block">
-                <ClikoraAd variant="text" accentColor="#2563EB" />
+                <AdSlot variant="text" accentColor="#2563EB" />
               </div>
             </div>
           </div>

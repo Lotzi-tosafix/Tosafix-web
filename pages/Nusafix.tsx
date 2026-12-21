@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { Scissors, Music, Activity, QrCode } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
-import ClikoraAd from '../components/ads/ClikoraAd';
+import AdSlot from '../components/ads/AdSlot';
 
 const tools = [
   {
@@ -122,7 +122,7 @@ export default function Nosafix() {
           </motion.div>
 
           <div className="mt-10 max-w-6xl mx-auto">
-            <ClikoraAd variant="responsiveBanner" accentColor="#8B5CF6" />
+            <AdSlot variant="responsiveBanner" accentColor="#8B5CF6" />
           </div>
         </div>
       </div>

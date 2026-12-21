@@ -27,7 +27,7 @@ import {
 import { useMusicPlayer, Station } from '../../contexts/MusicPlayerContext';
 import { useToolTracker } from '../../hooks/useToolTracker';
 import { ToolRating } from '../../components/ToolRating';
-import ClikoraAd from '../../components/ads/ClikoraAd';
+import AdSlot from '../../components/ads/AdSlot';
 
 type MainTab = 'all' | 'radio' | 'volume' | 'favorites';
 type VolumeCategory = 'all' | 'mood' | 'artists' | 'joy' | 'shabbos' | 'kids' | 'styles';
@@ -1267,11 +1267,15 @@ const LiveMusic: React.FC = () => {
           </p>
 
           <div className="mt-10 max-w-4xl mx-auto">
-            <ClikoraAd variant="flexible" accentColor="#E11D48" />
+            <AdSlot variant="flexible" accentColor="#E11D48" />
           </div>
 
           <div className="mt-8">
-            <ClikoraAd variant="responsiveBanner" accentColor="#DB2777" />
+            <AdSlot
+              variant="responsiveBanner"
+              accentColor="#DB2777"
+              easyClickEnabled={false}
+            />
           </div>
         </main>
       </div>
