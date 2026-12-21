@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, Variants } from 'framer-motion';
-import { ChevronDown, Download, Star, Zap, Shield, Github, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, Download, Star, Zap, Shield, Github, Users, Wrench } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 
@@ -104,6 +105,15 @@ export default function HeroSection() {
                         </span>
                         <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
                     </button>
+
+                    <Link
+                        to="/nosafix"
+                        className="relative group px-8 py-4 rounded-2xl bg-white/70 dark:bg-white/10 backdrop-blur-md border border-primary/30 dark:border-white/15 text-text-dark dark:text-white font-bold text-lg shadow-[0_10px_30px_-10px_rgba(0,0,0,0.08)] hover:shadow-[0_20px_40px_-10px_rgba(121,201,232,0.3)] hover:border-primary/60 dark:hover:bg-white/15 transition-all duration-300 hover:-translate-y-1 overflow-hidden w-full sm:w-auto"
+                    >
+                        <span className="relative z-10 flex items-center justify-center gap-2">
+                            {t.nosafixButton} <Wrench size={20} className="text-secondary" />
+                        </span>
+                    </Link>
                 </div>
 
                 <div className="mt-12 flex items-center justify-center lg:justify-start gap-8 text-text-dark/50 dark:text-text-light/50 border-t border-gray-200/30 dark:border-gray-700/30 pt-8">
