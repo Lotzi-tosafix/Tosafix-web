@@ -3,7 +3,7 @@ import React, { scale } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Scissors, Music, Activity, QrCode } from 'lucide-react';
+import { Scissors, Music, Activity, QrCode, Layers } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../translations/translations';
 import AdSlot from '../components/ads/AdSlot';
@@ -36,6 +36,13 @@ const tools = [
     path: '/nosafix/qr-fix',
     icon: QrCode,
     gradient: 'from-violet-500 to-purple-600'
+  },
+  {
+    nameKey: 'iconFix',
+    descKey: 'iconFixDescription',
+    path: '/nosafix/icon-fix',
+    icon: Layers,
+    gradient: 'from-sky-500 to-indigo-500'
   }
 ];
 
@@ -45,8 +52,8 @@ export default function Nosafix() {
 
   const title = language === 'he' ? 'נוספיקס - כלים מבית תוספיקס' : 'Nosafix - Tools by Tosafix';
   const description = language === 'he'
-    ? 'כלים מקוונים שימושיים מבית תוספיקס: מסיר רקע, לייב מיוזיק, בודק רשת ומחולל QR.'
-    : 'Useful online tools by Tosafix: Background Remover, Live Music, Network Checker, and QR Generator.';
+    ? 'כלים מקוונים שימושיים מבית תוספיקס: מסיר רקע, לייב מיוזיק, בודק רשת, מחולל QR ומחולל אייקונים.'
+    : 'Useful online tools by Tosafix: Background Remover, Live Music, Network Checker, QR Generator, and Icon Generator.';
 
   const containerVariants = {
     hidden: {},
@@ -92,8 +99,9 @@ export default function Nosafix() {
               const isCutfix = tool.nameKey === 'cutfix';
               const isMusic = tool.nameKey === 'liveMusic';
               const isQr = tool.nameKey === 'qrFix';
+              const isIcon = tool.nameKey === 'iconFix';
               
-              const iconColor = isCutfix ? 'text-secondary' : isMusic ? 'text-rose-500' : isQr ? 'text-violet-500' : 'text-blue-500';
+              const iconColor = isCutfix ? 'text-secondary' : isMusic ? 'text-rose-500' : isQr ? 'text-violet-500' : isIcon ? 'text-sky-500' : 'text-blue-500';
 
               return (
                 <motion.div key={tool.nameKey} variants={itemVariants} className="flex">

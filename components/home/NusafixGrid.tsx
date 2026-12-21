@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Scissors, Music, Activity, QrCode } from 'lucide-react';
+import { Scissors, Music, Activity, QrCode, Layers } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 
@@ -39,6 +39,14 @@ const nosafixTools = [
     icon: QrCode,
     gradient: 'from-violet-500 to-purple-600',
     shadow: 'shadow-violet-500/20'
+  },
+  {
+    nameKey: 'iconFix',
+    descKey: 'iconFixDescription',
+    path: '/nosafix/icon-fix',
+    icon: Layers,
+    gradient: 'from-sky-500 to-indigo-500',
+    shadow: 'shadow-sky-500/20'
   }
 ];
 
@@ -86,7 +94,7 @@ export default function NosafixGrid() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.1 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto relative z-10"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto relative z-10"
             >
             {nosafixTools.map((tool) => {
                 const Icon = tool.icon;

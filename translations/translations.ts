@@ -20,6 +20,7 @@ import { gfdTranslations } from './gfd';
 import { nodebbPlusTranslations } from './nodebb_plus';
 import { notFoundTranslations } from './not_found';
 import { scripfixTranslations } from './scripfix';
+import { iconFixTranslations } from './icon_fix';
 
 export const translations = {
   he: {
@@ -32,6 +33,7 @@ export const translations = {
     ...fixCheckerTranslations.he,
     ...liveMusicTranslations.he,
     ...qrFixTranslations.he,
+    ...iconFixTranslations.he,
     ...notiforumTranslations.he,
     ...yaminaTranslations.he,
     ...netskinTranslations.he,
@@ -55,6 +57,7 @@ export const translations = {
     ...fixCheckerTranslations.en,
     ...liveMusicTranslations.en,
     ...qrFixTranslations.en,
+    ...iconFixTranslations.en,
     ...notiforumTranslations.en,
     ...yaminaTranslations.en,
     ...netskinTranslations.en,
