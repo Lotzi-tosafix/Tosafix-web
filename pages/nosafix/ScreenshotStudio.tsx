@@ -175,7 +175,7 @@ const ScreenshotStudio: React.FC = () => {
   const [activeSpecId, setActiveSpecId] = useState<string | null>(null);
   const [editScope, setEditScope] = useState<'global' | 'current'>('global');
   const [appliedToast, setAppliedToast] = useState<boolean>(false);
-  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [previewCanvasEl, setPreviewCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const dragStateRef = useRef<{
     startX: number;
     startY: number;
@@ -535,7 +535,7 @@ const ScreenshotStudio: React.FC = () => {
 
   // Live preview render on Step 3
   useEffect(() => {
-    if (step !== 3 || !activeShot || !activeSpec || !previewCanvasRef.current) return;
+    if (step !== 3 || !activeShot || !activeSpec || !previewCanvasEl) return;
 
     const maxPreviewW = 840;
     const maxPreviewH = 520;
@@ -557,15 +557,14 @@ const ScreenshotStudio: React.FC = () => {
       exportFormat
     );
 
-    const canvas = previewCanvasRef.current;
-    canvas.width = pW;
-    canvas.height = pH;
-    const ctx = canvas.getContext('2d');
+    previewCanvasEl.width = pW;
+    previewCanvasEl.height = pH;
+    const ctx = previewCanvasEl.getContext('2d');
     if (ctx) {
       ctx.clearRect(0, 0, pW, pH);
       ctx.drawImage(rendered, 0, 0);
     }
-  }, [step, activeShot, activeSpec, activeTransform, exportFormat]);
+  }, [step, activeShot, activeSpec, activeTransform, exportFormat, previewCanvasEl]);
 
   // Pointer drag-to-pan for cover mode
   const handlePreviewPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -582,8 +581,8 @@ const ScreenshotStudio: React.FC = () => {
 
   const handlePreviewPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragStateRef.current;
-    if (!drag || !activeShot || !activeSpec || !previewCanvasRef.current) return;
-    const rect = previewCanvasRef.current.getBoundingClientRect();
+    if (!drag || !activeShot || !activeSpec || !previewCanvasEl) return;
+    const rect = previewCanvasEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
     const dx = e.clientX - drag.startX;
@@ -1621,7 +1620,7 @@ const ScreenshotStudio: React.FC = () => {
                       className={`relative rounded-2xl border border-slate-200 dark:border-white/10 p-4 sm:p-6 flex items-center justify-center min-h-[300px] sm:min-h-[380px] overflow-hidden ${CHECKER_BG_CLASS}`}
                     >
                       <canvas
-                        ref={previewCanvasRef}
+                        ref={setPreviewCanvasEl}
                         onPointerDown={handlePreviewPointerDown}
                         onPointerMove={handlePreviewPointerMove}
                         onPointerUp={handlePreviewPointerUp}

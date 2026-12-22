@@ -1110,7 +1110,7 @@ const IconGenerator: React.FC = () => {
                       {t.beforeLabel}
                     </div>
                     <div
-                      className={`h-[240px] rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-center p-5 overflow-hidden ${getPreviewBgClass(
+                      className={`h-[240px] rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden ${getPreviewBgClass(
                         previewBg
                       )}`}
                     >
@@ -1118,7 +1118,7 @@ const IconGenerator: React.FC = () => {
                         <img
                           src={sourceUrl}
                           alt={t.beforeLabel}
-                          className="max-w-full max-h-full object-contain"
+                          className="w-full h-full object-contain"
                         />
                       )}
                     </div>
@@ -1132,7 +1132,7 @@ const IconGenerator: React.FC = () => {
                       )}
                     </div>
                     <div
-                      className={`relative h-[240px] rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-center p-5 overflow-hidden ${getPreviewBgClass(
+                      className={`relative h-[240px] rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden ${getPreviewBgClass(
                         previewBg
                       )}`}
                     >
@@ -1158,10 +1158,10 @@ const IconGenerator: React.FC = () => {
                         <img
                           src={bgRemovedUrl}
                           alt={t.afterLabel}
-                          className="max-w-full max-h-full object-contain"
+                          className="w-full h-full object-contain"
                         />
                       ) : (
-                        <div className="text-center space-y-2 max-w-[220px]">
+                        <div className="text-center space-y-2 max-w-[220px] p-5">
                           <Sparkles className="w-7 h-7 text-text-dark/30 dark:text-text-light/30 mx-auto" />
                           <p className="text-xs text-text-dark/55 dark:text-text-light/55">
                             {bgSkipped ? t.iconSkippedLabel : t.iconRunRemoveBg}
@@ -1310,7 +1310,7 @@ const IconGenerator: React.FC = () => {
                       </span>
                     </div>
                     <div
-                      className={`aspect-square max-h-[300px] w-full mx-auto rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-center p-4 overflow-hidden ${getPreviewBgClass(
+                      className={`aspect-square max-h-[300px] w-full mx-auto rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden ${getPreviewBgClass(
                         previewBg
                       )}`}
                     >
@@ -1318,7 +1318,7 @@ const IconGenerator: React.FC = () => {
                         <img
                           src={framedPreviewUrl || trimmedPreviewUrl || ''}
                           alt={t.iconStep3Title}
-                          className="w-full h-full object-contain rounded-lg"
+                          className="w-full h-full object-contain"
                         />
                       )}
                     </div>
