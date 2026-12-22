@@ -64,8 +64,8 @@ const formatFileSize = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-const Cutfix: React.FC = () => {
-  useToolTracker('cutfix');
+const BackgroundRemover: React.FC = () => {
+  useToolTracker('background-remover');
 
   const { language } = useLanguage();
   const t = translations[language];
@@ -680,8 +680,8 @@ const Cutfix: React.FC = () => {
   return (
     <div className="py-8 px-4 sm:px-6 lg:px-8">
       <Helmet>
-        <title>{`${t.cutfixPageTitle} | ${t.nosafix}`}</title>
-        <meta name="description" content={t.cutfixDescription} />
+        <title>{`${t.backgroundRemoverPageTitle} | ${t.nosafix}`}</title>
+        <meta name="description" content={t.backgroundRemoverDescription} />
       </Helmet>
 
       <div className="max-w-5xl mx-auto space-y-6">
@@ -695,15 +695,15 @@ const Cutfix: React.FC = () => {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-rubik text-text-dark dark:text-text-light">
               <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                {t.cutfixPageTitle}
+                {t.backgroundRemoverPageTitle}
               </span>
             </h1>
             <p className="text-sm md:text-base text-text-dark/70 dark:text-text-light/70 max-w-xl">
-              {t.cutfixPageSubtitle}
+              {t.backgroundRemoverPageSubtitle}
             </p>
           </div>
           <div className="shrink-0">
-            <ToolRating toolId="cutfix" />
+            <ToolRating toolId="background-remover" />
           </div>
         </header>
 
@@ -1298,4 +1298,4 @@ const Cutfix: React.FC = () => {
   );
 };
 
-export default Cutfix;
+export default BackgroundRemover;

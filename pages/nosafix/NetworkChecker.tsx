@@ -134,8 +134,8 @@ const StatusBadgeIcon: React.FC<{ status: TestStatus }> = ({ status }) => {
   }
 };
 
-const FixChecker = () => {
-  useToolTracker('fixchecker');
+const NetworkChecker = () => {
+  useToolTracker('network-checker');
   const { language } = useLanguage();
   const t = translations[language];
 
@@ -1000,7 +1000,7 @@ const FixChecker = () => {
 
   const handleCopyReport = () => {
     const lines = [
-      `${t.fixChecker} (${new Date().toLocaleString()})`,
+      `${t.networkChecker} (${new Date().toLocaleString()})`,
       `----------------------------------------`,
       `${t.testBrowser}: ${results.browser.value}`,
       `${t.testOS}: ${results.os.value}`,
@@ -1124,7 +1124,7 @@ const FixChecker = () => {
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                 <h1 className="text-xl sm:text-2xl font-bold text-text-dark dark:text-text-light font-rubik tracking-tight whitespace-nowrap">
-                  {t.fixCheckerPageTitle}
+                  {t.networkCheckerPageTitle}
                 </h1>
                 <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-slate-600">·</span>
                 <span className={`text-xs font-semibold whitespace-nowrap ${summaryColor}`}>
@@ -1132,13 +1132,13 @@ const FixChecker = () => {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 truncate">
-                {t.fixCheckerPageSubtitle}
+                {t.networkCheckerPageSubtitle}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <ToolRating toolId="fixchecker" />
+            <ToolRating toolId="network-checker" />
             {hasRun && !isRunning && (
               <button
                 type="button"
@@ -1220,4 +1220,4 @@ const FixChecker = () => {
   );
 };
 
-export default FixChecker;
+export default NetworkChecker;

@@ -1,10 +1,10 @@
 
-export const cutfixTranslations = {
+export const backgroundRemoverTranslations = {
   he: {
-    cutfix: 'מסיר רקע',
-    cutfixDescription: 'מסיר רקעים חכם וחיתוך אוטומטי של שוליים שקופים.',
-    cutfixPageTitle: 'מסיר רקע',
-    cutfixPageSubtitle: 'העלה תמונה, והקסם יקרה. הסרת רקע וחיתוך שוליים שקופים - אוטומטית.',
+    backgroundRemover: 'מסיר רקע',
+    backgroundRemoverDescription: 'מסיר רקעים חכם וחיתוך אוטומטי של שוליים שקופים.',
+    backgroundRemoverPageTitle: 'מסיר רקע',
+    backgroundRemoverPageSubtitle: 'העלה תמונה, והקסם יקרה. הסרת רקע וחיתוך שוליים שקופים - אוטומטית.',
     selectImage: 'בחר תמונה או גרור לכאן',
     changeImage: 'החלף תמונה',
     supportedFiles: 'קבצי PNG, JPG, WEBP נתמכים · עד 20MB',
@@ -58,10 +58,10 @@ export const cutfixTranslations = {
     processingError: 'אופס, משהו השתבש בעיבוד התמונה. נסה שוב בעוד רגע.',
   },
   en: {
-    cutfix: 'Background Remover',
-    cutfixDescription: 'Smart background remover and automatic transparent edge trimming.',
-    cutfixPageTitle: 'Background Remover',
-    cutfixPageSubtitle: 'Upload an image, and the magic happens. Background removal and transparent edge trimming - automatically.',
+    backgroundRemover: 'Background Remover',
+    backgroundRemoverDescription: 'Smart background remover and automatic transparent edge trimming.',
+    backgroundRemoverPageTitle: 'Background Remover',
+    backgroundRemoverPageSubtitle: 'Upload an image, and the magic happens. Background removal and transparent edge trimming - automatically.',
     selectImage: 'Select or drop an image',
     changeImage: 'Change image',
     supportedFiles: 'PNG, JPG, WEBP files supported · Up to 20MB',

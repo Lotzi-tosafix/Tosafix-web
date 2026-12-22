@@ -70,13 +70,13 @@ const CodeBlock = ({ code, language }: { code: string; language: string }) => {
 export default function Developers() {
   const { language, isHebrew } = useLanguage();
   const t = translations[language];
-  const [activeSection, setActiveSection] = useState('cutfix-api');
+  const [activeSection, setActiveSection] = useState('background-remover-api');
   const location = useLocation();
   // State to ignore observer updates during smooth scroll
   const [isManualScrolling, setIsManualScrolling] = useState(false);
 
   const navItems = [
-    { id: 'cutfix-api', titleKey: 'cutfixApiTitle', icon: Scissors },
+    { id: 'background-remover-api', titleKey: 'backgroundRemoverApiTitle', icon: Scissors },
     { id: 'temple-timer', titleKey: 'templeTimerTitle', icon: Timer }
   ];
 
@@ -86,7 +86,7 @@ export default function Developers() {
     rootMargin: "-20% 0px -60% 0px"
   };
 
-  const { ref: cutfixRef, inView: cutfixInView } = useInView(observerOptions);
+  const { ref: backgroundRemoverRef, inView: backgroundRemoverInView } = useInView(observerOptions);
   const { ref: timerRef, inView: timerInView } = useInView(observerOptions);
 
   useEffect(() => {
@@ -94,10 +94,10 @@ export default function Developers() {
 
     if (timerInView) {
       setActiveSection('temple-timer');
-    } else if (cutfixInView) {
-      setActiveSection('cutfix-api');
+    } else if (backgroundRemoverInView) {
+      setActiveSection('background-remover-api');
     }
-  }, [cutfixInView, timerInView, isManualScrolling]);
+  }, [backgroundRemoverInView, timerInView, isManualScrolling]);
 
   const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     event.preventDefault();
@@ -298,8 +298,8 @@ curl ${BACKEND_BASE_URL}/api/jobs/<JOB_ID>/result \\
   const errorText = `400 Bad Request: ${t.error400}\n404 Not Found: ${t.error404}\n409 Conflict: ${t.error409}\n413 Payload Too Large: ${t.error413}\n500 Internal Server Error: ${t.error500}`;
 
   // Full Documentation Strings
-  const cutfixFullDoc = `${t.cutfixApiTitle}
-${t.cutfixApiDesc}
+  const backgroundRemoverFullDoc = `${t.backgroundRemoverApiTitle}
+${t.backgroundRemoverApiDesc}
 
 ${t.overviewTitle}:
 ${t.baseUrl}: ${BACKEND_BASE_URL}
@@ -412,8 +412,8 @@ ${enIframeCode}`;
             {/* Main Content */}
             <div className="flex-grow min-w-0 space-y-12">
               <motion.section
-                ref={cutfixRef}
-                id="cutfix-api"
+                ref={backgroundRemoverRef}
+                id="background-remover-api"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
@@ -425,11 +425,11 @@ ${enIframeCode}`;
                       <Scissors className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-text-dark dark:text-text-light">{t.cutfixApiTitle}</h2>
-                      <p className="text-base text-text-dark/70 dark:text-text-light/70 font-light">{t.cutfixApiDesc}</p>
+                      <h2 className="text-2xl font-bold text-text-dark dark:text-text-light">{t.backgroundRemoverApiTitle}</h2>
+                      <p className="text-base text-text-dark/70 dark:text-text-light/70 font-light">{t.backgroundRemoverApiDesc}</p>
                     </div>
                   </div>
-                  <CopyAction text={cutfixFullDoc} className="self-start sm:self-center bg-primary/10 text-primary hover:bg-primary/20 p-2.5" size={18} />
+                  <CopyAction text={backgroundRemoverFullDoc} className="self-start sm:self-center bg-primary/10 text-primary hover:bg-primary/20 p-2.5" size={18} />
                 </div>
 
                 <div className="space-y-8">

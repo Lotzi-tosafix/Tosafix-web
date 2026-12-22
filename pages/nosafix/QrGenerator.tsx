@@ -256,8 +256,8 @@ const DotStylePreview: React.FC<{ styleId: DotsStyle }> = ({ styleId }) => {
   );
 };
 
-const QrFix: React.FC = () => {
-  useToolTracker('qrfix');
+const QrGenerator: React.FC = () => {
+  useToolTracker('qr-generator');
   const { language } = useLanguage();
   const t = translations[language];
 
@@ -658,8 +658,8 @@ const QrFix: React.FC = () => {
   return (
     <div className="py-8 px-4 sm:px-6 lg:px-8">
       <Helmet>
-        <title>{`${t.qrFixPageTitle} | ${t.nosafix}`}</title>
-        <meta name="description" content={t.qrFixPageSubtitle} />
+        <title>{`${t.qrGeneratorPageTitle} | ${t.nosafix}`}</title>
+        <meta name="description" content={t.qrGeneratorPageSubtitle} />
       </Helmet>
       <style>{frameStyles}</style>
 
@@ -674,15 +674,15 @@ const QrFix: React.FC = () => {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-rubik text-text-dark dark:text-text-light">
               <span className="bg-gradient-to-r from-violet-600 to-indigo-600 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent">
-                {t.qrFixPageTitle}
+                {t.qrGeneratorPageTitle}
               </span>
             </h1>
             <p className="text-sm md:text-base text-text-dark/70 dark:text-text-light/70 max-w-xl">
-              {t.qrFixPageSubtitle}
+              {t.qrGeneratorPageSubtitle}
             </p>
           </div>
           <div className="shrink-0">
-            <ToolRating toolId="qrfix" />
+            <ToolRating toolId="qr-generator" />
           </div>
         </header>
 
@@ -1462,4 +1462,4 @@ const QrFix: React.FC = () => {
   );
 };
 
-export default QrFix;
+export default QrGenerator;

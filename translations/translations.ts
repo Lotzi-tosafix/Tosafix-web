@@ -4,10 +4,10 @@ import { homeTranslations } from './home';
 import { contactTranslations } from './contact';
 import { developersTranslations } from './developers';
 import { nusafixTranslations } from './nusafix';
-import { cutfixTranslations } from './cutfix';
-import { fixCheckerTranslations } from './fix_checker';
+import { backgroundRemoverTranslations } from './background_remover';
+import { networkCheckerTranslations } from './network_checker';
 import { liveMusicTranslations } from './live_music';
-import { qrFixTranslations } from './qr_fix';
+import { qrGeneratorTranslations } from './qr_generator';
 import { notiforumTranslations } from './notiforum';
 import { yaminaTranslations } from './yamina';
 import { netskinTranslations } from './netskin';
@@ -20,8 +20,8 @@ import { gfdTranslations } from './gfd';
 import { nodebbPlusTranslations } from './nodebb_plus';
 import { notFoundTranslations } from './not_found';
 import { scripfixTranslations } from './scripfix';
-import { iconFixTranslations } from './icon_fix';
-import { screenFixTranslations } from './screen_fix';
+import { iconGeneratorTranslations } from './icon_generator';
+import { screenshotStudioTranslations } from './screenshot_studio';
 
 export const translations = {
   he: {
@@ -30,12 +30,12 @@ export const translations = {
     ...contactTranslations.he,
     ...developersTranslations.he,
     ...nusafixTranslations.he,
-    ...cutfixTranslations.he,
-    ...fixCheckerTranslations.he,
+    ...backgroundRemoverTranslations.he,
+    ...networkCheckerTranslations.he,
     ...liveMusicTranslations.he,
-    ...qrFixTranslations.he,
-    ...iconFixTranslations.he,
-    ...screenFixTranslations.he,
+    ...qrGeneratorTranslations.he,
+    ...iconGeneratorTranslations.he,
+    ...screenshotStudioTranslations.he,
     ...notiforumTranslations.he,
     ...yaminaTranslations.he,
     ...netskinTranslations.he,
@@ -55,12 +55,12 @@ export const translations = {
     ...contactTranslations.en,
     ...developersTranslations.en,
     ...nusafixTranslations.en,
-    ...cutfixTranslations.en,
-    ...fixCheckerTranslations.en,
+    ...backgroundRemoverTranslations.en,
+    ...networkCheckerTranslations.en,
     ...liveMusicTranslations.en,
-    ...qrFixTranslations.en,
-    ...iconFixTranslations.en,
-    ...screenFixTranslations.en,
+    ...qrGeneratorTranslations.en,
+    ...iconGeneratorTranslations.en,
+    ...screenshotStudioTranslations.en,
     ...notiforumTranslations.en,
     ...yaminaTranslations.en,
     ...netskinTranslations.en,

@@ -1,10 +1,10 @@
 
-export const qrFixTranslations = {
+export const qrGeneratorTranslations = {
   he: {
-    qrFix: 'מחולל QR',
-    qrFixDescription: 'מחולל קודי QR מעוצבים ומותאמים אישית בקלות.',
-    qrFixPageTitle: 'מחולל QR',
-    qrFixPageSubtitle: 'צור קודי QR מעוצבים ומותאמים אישית עם לוגו, צבעים וצורות.',
+    qrGenerator: 'מחולל QR',
+    qrGeneratorDescription: 'מחולל קודי QR מעוצבים ומותאמים אישית בקלות.',
+    qrGeneratorPageTitle: 'מחולל QR',
+    qrGeneratorPageSubtitle: 'צור קודי QR מעוצבים ומותאמים אישית עם לוגו, צבעים וצורות.',
     qrSectionContent: 'סוג התוכן',
     qrSectionDetails: 'פרטי הקוד',
     qrSectionDesign: 'עיצוב והתאמה אישית',
@@ -85,10 +85,10 @@ export const qrFixTranslations = {
     qrHidePass: 'הסתר סיסמה',
   },
   en: {
-    qrFix: 'QR Generator',
-    qrFixDescription: 'Create custom and designed QR codes easily.',
-    qrFixPageTitle: 'QR Generator',
-    qrFixPageSubtitle: 'Generate stylish and personalized QR codes with logos, colors, and shapes.',
+    qrGenerator: 'QR Generator',
+    qrGeneratorDescription: 'Create custom and designed QR codes easily.',
+    qrGeneratorPageTitle: 'QR Generator',
+    qrGeneratorPageSubtitle: 'Generate stylish and personalized QR codes with logos, colors, and shapes.',
     qrSectionContent: 'Content Type',
     qrSectionDetails: 'Code Details',
     qrSectionDesign: 'Design & Style',

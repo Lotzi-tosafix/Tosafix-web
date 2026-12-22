@@ -136,8 +136,8 @@ const nextId = () =>
     ? crypto.randomUUID()
     : `shot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-const ScreenFix: React.FC = () => {
-  useToolTracker('screenfix');
+const ScreenshotStudio: React.FC = () => {
+  useToolTracker('screenshot-studio');
   const { language, isHebrew } = useLanguage();
   const t = translations[language];
 
@@ -804,8 +804,8 @@ const ScreenFix: React.FC = () => {
   return (
     <div className="py-8 px-4 sm:px-6 lg:px-8">
       <Helmet>
-        <title>{`${t.screenFixPageTitle} | ${t.nosafix}`}</title>
-        <meta name="description" content={t.screenFixDescription} />
+        <title>{`${t.screenshotStudioPageTitle} | ${t.nosafix}`}</title>
+        <meta name="description" content={t.screenshotStudioDescription} />
       </Helmet>
 
       <div className="max-w-5xl mx-auto space-y-6">
@@ -819,11 +819,11 @@ const ScreenFix: React.FC = () => {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-rubik text-text-dark dark:text-text-light">
               <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
-                {t.screenFixPageTitle}
+                {t.screenshotStudioPageTitle}
               </span>
             </h1>
             <p className="text-sm md:text-base text-text-dark/70 dark:text-text-light/70 max-w-2xl">
-              {t.screenFixPageSubtitle}
+              {t.screenshotStudioPageSubtitle}
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -837,7 +837,7 @@ const ScreenFix: React.FC = () => {
                 <span>{t.sfStartOver}</span>
               </button>
             )}
-            <ToolRating toolId="screenfix" />
+            <ToolRating toolId="screenshot-studio" />
           </div>
         </header>
 
@@ -918,7 +918,7 @@ const ScreenFix: React.FC = () => {
         <main className="glass-card rounded-3xl p-5 sm:p-8 border border-slate-200/80 dark:border-white/10 min-h-[420px]">
           <input
             ref={fileInputRef}
-            id="screenfix-file-input"
+            id="screenshot-studio-file-input"
             type="file"
             multiple
             accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/*"
@@ -993,7 +993,7 @@ const ScreenFix: React.FC = () => {
 
                 {shots.length === 0 ? (
                   <label
-                    htmlFor="screenfix-file-input"
+                    htmlFor="screenshot-studio-file-input"
                     className={`w-full min-h-[280px] sm:min-h-[320px] p-8 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
                       isDraggingUpload
                         ? 'border-primary bg-primary/10'
@@ -1087,7 +1087,7 @@ const ScreenFix: React.FC = () => {
                       ))}
 
                       <label
-                        htmlFor="screenfix-file-input"
+                        htmlFor="screenshot-studio-file-input"
                         className={`min-h-[180px] rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 p-4 text-center cursor-pointer transition-colors ${
                           isDraggingUpload
                             ? 'border-primary bg-primary/10'
@@ -2261,4 +2261,4 @@ const ScreenFix: React.FC = () => {
   );
 };
 
-export default ScreenFix;
+export default ScreenshotStudio;

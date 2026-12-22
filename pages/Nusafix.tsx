@@ -10,9 +10,9 @@ import AdSlot from '../components/ads/AdSlot';
 
 const tools = [
   {
-    nameKey: 'cutfix',
-    descKey: 'cutfixDescription',
-    path: '/nosafix/fix-remover',
+    nameKey: 'backgroundRemover',
+    descKey: 'backgroundRemoverDescription',
+    path: '/nosafix/background-remover',
     icon: Scissors,
     gradient: 'from-secondary to-accent'
   },
@@ -24,30 +24,30 @@ const tools = [
     gradient: 'from-rose-500 to-pink-500'
   },
   {
-    nameKey: 'fixChecker',
-    descKey: 'fixCheckerDescription',
-    path: '/nosafix/fix-checker',
+    nameKey: 'networkChecker',
+    descKey: 'networkCheckerDescription',
+    path: '/nosafix/network-checker',
     icon: Activity,
     gradient: 'from-blue-500 to-cyan-500'
   },
   {
-    nameKey: 'qrFix',
-    descKey: 'qrFixDescription',
-    path: '/nosafix/qr-fix',
+    nameKey: 'qrGenerator',
+    descKey: 'qrGeneratorDescription',
+    path: '/nosafix/qr-generator',
     icon: QrCode,
     gradient: 'from-violet-500 to-purple-600'
   },
   {
-    nameKey: 'iconFix',
-    descKey: 'iconFixDescription',
-    path: '/nosafix/icon-fix',
+    nameKey: 'iconGenerator',
+    descKey: 'iconGeneratorDescription',
+    path: '/nosafix/icon-generator',
     icon: Layers,
     gradient: 'from-sky-500 to-indigo-500'
   },
   {
-    nameKey: 'screenFix',
-    descKey: 'screenFixDescription',
-    path: '/nosafix/screen-fix',
+    nameKey: 'screenshotStudio',
+    descKey: 'screenshotStudioDescription',
+    path: '/nosafix/screenshot-studio',
     icon: ImageIcon,
     gradient: 'from-cyan-500 to-blue-600'
   }
@@ -59,8 +59,8 @@ export default function Nosafix() {
 
   const title = language === 'he' ? 'נוספיקס - כלים מבית תוספיקס' : 'Nosafix - Tools by Tosafix';
   const description = language === 'he'
-    ? 'כלים מקוונים שימושיים מבית תוספיקס: מסיר רקע, לייב מיוזיק, בודק רשת, מחולל QR ומחולל אייקונים.'
-    : 'Useful online tools by Tosafix: Background Remover, Live Music, Network Checker, QR Generator, and Icon Generator.';
+    ? 'כלים מקוונים שימושיים מבית תוספיקס: מסיר רקע, לייב מיוזיק, בודק רשת, מחולל QR, מחולל אייקונים וסטודיו צילומי מסך.'
+    : 'Useful online tools by Tosafix: Background Remover, Live Music, Network Checker, QR Generator, Icon Generator, and Screenshot Studio.';
 
   const containerVariants = {
     hidden: {},
@@ -103,13 +103,13 @@ export default function Nosafix() {
           >
             {tools.map((tool) => {
               const Icon = tool.icon;
-              const isCutfix = tool.nameKey === 'cutfix';
+              const isBackgroundRemover = tool.nameKey === 'backgroundRemover';
               const isMusic = tool.nameKey === 'liveMusic';
-              const isQr = tool.nameKey === 'qrFix';
-              const isIcon = tool.nameKey === 'iconFix';
-              const isScreen = tool.nameKey === 'screenFix';
+              const isQrGenerator = tool.nameKey === 'qrGenerator';
+              const isIconGenerator = tool.nameKey === 'iconGenerator';
+              const isScreenshotStudio = tool.nameKey === 'screenshotStudio';
               
-              const iconColor = isCutfix ? 'text-secondary' : isMusic ? 'text-rose-500' : isQr ? 'text-violet-500' : isIcon ? 'text-sky-500' : isScreen ? 'text-cyan-500' : 'text-blue-500';
+              const iconColor = isBackgroundRemover ? 'text-secondary' : isMusic ? 'text-rose-500' : isQrGenerator ? 'text-violet-500' : isIconGenerator ? 'text-sky-500' : isScreenshotStudio ? 'text-cyan-500' : 'text-blue-500';
 
               return (
                 <motion.div key={tool.nameKey} variants={itemVariants} className="flex">

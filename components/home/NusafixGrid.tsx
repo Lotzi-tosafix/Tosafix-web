@@ -9,9 +9,9 @@ import { translations } from '../../translations/translations';
 
 const nosafixTools = [
   {
-    nameKey: 'cutfix',
-    descKey: 'cutfixDescription',
-    path: '/nosafix/fix-remover',
+    nameKey: 'backgroundRemover',
+    descKey: 'backgroundRemoverDescription',
+    path: '/nosafix/background-remover',
     icon: Scissors,
     gradient: 'from-orange-400 to-red-500',
     shadow: 'shadow-orange-500/20'
@@ -25,33 +25,33 @@ const nosafixTools = [
     shadow: 'shadow-rose-500/20'
   },
   {
-    nameKey: 'fixChecker',
-    descKey: 'fixCheckerDescription',
-    path: '/nosafix/fix-checker',
+    nameKey: 'networkChecker',
+    descKey: 'networkCheckerDescription',
+    path: '/nosafix/network-checker',
     icon: Activity,
     gradient: 'from-blue-500 to-cyan-500',
     shadow: 'shadow-blue-500/20'
   },
   {
-    nameKey: 'qrFix',
-    descKey: 'qrFixDescription',
-    path: '/nosafix/qr-fix',
+    nameKey: 'qrGenerator',
+    descKey: 'qrGeneratorDescription',
+    path: '/nosafix/qr-generator',
     icon: QrCode,
     gradient: 'from-violet-500 to-purple-600',
     shadow: 'shadow-violet-500/20'
   },
   {
-    nameKey: 'iconFix',
-    descKey: 'iconFixDescription',
-    path: '/nosafix/icon-fix',
+    nameKey: 'iconGenerator',
+    descKey: 'iconGeneratorDescription',
+    path: '/nosafix/icon-generator',
     icon: Layers,
     gradient: 'from-sky-500 to-indigo-500',
     shadow: 'shadow-sky-500/20'
   },
   {
-    nameKey: 'screenFix',
-    descKey: 'screenFixDescription',
-    path: '/nosafix/screen-fix',
+    nameKey: 'screenshotStudio',
+    descKey: 'screenshotStudioDescription',
+    path: '/nosafix/screenshot-studio',
     icon: ImageIcon,
     gradient: 'from-cyan-500 to-blue-600',
     shadow: 'shadow-cyan-500/20'

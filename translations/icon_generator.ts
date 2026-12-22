@@ -1,9 +1,9 @@
-export const iconFixTranslations = {
+export const iconGeneratorTranslations = {
   he: {
-    iconFix: 'מחולל אייקונים',
-    iconFixDescription: 'הכנת אייקונים בכל הגדלים לתוספים, תוכנות, אפליקציות ואתרים בחבילת ZIP אחת.',
-    iconFixPageTitle: 'מחולל אייקונים',
-    iconFixPageSubtitle: 'העלו אייקון פעם אחת, הסירו רקע וחתכו שוליים לפי הצורך, והורידו חבילת ZIP מסודרת בכל הגדלים לפלטפורמה שלכם.',
+    iconGenerator: 'מחולל אייקונים',
+    iconGeneratorDescription: 'הכנת אייקונים בכל הגדלים לתוספים, תוכנות, אפליקציות ואתרים בחבילת ZIP אחת.',
+    iconGeneratorPageTitle: 'מחולל אייקונים',
+    iconGeneratorPageSubtitle: 'העלו אייקון פעם אחת, הסירו רקע וחתכו שוליים לפי הצורך, והורידו חבילת ZIP מסודרת בכל הגדלים לפלטפורמה שלכם.',
 
     // Steps
     iconStep1Title: 'העלאת אייקון',
@@ -127,10 +127,10 @@ export const iconFixTranslations = {
     iconProcessingError: 'אירעה שגיאה בעיבוד התמונה. נסה שוב או דלג על שלב זה.',
   },
   en: {
-    iconFix: 'Icon Generator',
-    iconFixDescription: 'Generate ready-to-use icons in every required size for extensions, desktop, mobile, and web in one ZIP.',
-    iconFixPageTitle: 'Icon Generator',
-    iconFixPageSubtitle: 'Upload your icon once, optionally remove its background and trim empty margins, then download a clean ZIP with every platform size.',
+    iconGenerator: 'Icon Generator',
+    iconGeneratorDescription: 'Generate ready-to-use icons in every required size for extensions, desktop, mobile, and web in one ZIP.',
+    iconGeneratorPageTitle: 'Icon Generator',
+    iconGeneratorPageSubtitle: 'Upload your icon once, optionally remove its background and trim empty margins, then download a clean ZIP with every platform size.',
 
     // Steps
     iconStep1Title: 'Upload Icon',

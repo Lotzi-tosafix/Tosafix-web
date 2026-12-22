@@ -3,8 +3,8 @@ export const developersTranslations = {
   he: {
     developersTitle: 'כלים ומידע למפתחים',
     devIntro: 'ברוכים הבאים למרכז המפתחים של תוספיקס. כאן תמצאו תיעוד עבור ממשקי API וכלים שונים שאנו מציעים.',
-    cutfixApiTitle: 'מסיר רקע - API',
-    cutfixApiDesc: 'API מתקדם להסרת רקע מתמונות באופן פרוגרמטי עם שני מצבי איכות (fast / pro), מגבלת קובץ של 20MB, ומסלול אסינכרוני למניעת Timeout.',
+    backgroundRemoverApiTitle: 'מסיר רקע - API',
+    backgroundRemoverApiDesc: 'API מתקדם להסרת רקע מתמונות באופן פרוגרמטי עם שני מצבי איכות (fast / pro), מגבלת קובץ של 20MB, ומסלול אסינכרוני למניעת Timeout.',
     overviewTitle: 'סקירה כללית ומגבלות',
     baseUrl: 'כתובת בסיס (Base URL)',
     endpoint: 'כתובת (Endpoint)',
@@ -92,8 +92,8 @@ export const developersTranslations = {
   en: {
     developersTitle: 'Tools & Info for Developers',
     devIntro: 'Welcome to the Tosafix Developer Center. Here you will find documentation for APIs and various tools we offer.',
-    cutfixApiTitle: 'Background Remover - API',
-    cutfixApiDesc: 'Programmatic background removal API featuring two quality modes (fast / pro), a 20MB file limit, and an asynchronous flow to prevent proxy timeouts.',
+    backgroundRemoverApiTitle: 'Background Remover - API',
+    backgroundRemoverApiDesc: 'Programmatic background removal API featuring two quality modes (fast / pro), a 20MB file limit, and an asynchronous flow to prevent proxy timeouts.',
     overviewTitle: 'Overview & Limits',
     baseUrl: 'Base URL',
     endpoint: 'Endpoint',

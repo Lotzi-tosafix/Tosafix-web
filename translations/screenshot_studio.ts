@@ -1,9 +1,9 @@
-export const screenFixTranslations = {
+export const screenshotStudioTranslations = {
   he: {
-    screenFix: 'סטודיו צילומי מסך',
-    screenFixDescription: 'התאמת צילומי מסך, חיתוך והמרה לגדלים המדויקים של חנויות תוספים, אפליקציות, Steam ו-Open Graph בקובץ ZIP אחד.',
-    screenFixPageTitle: 'סטודיו צילומי מסך',
-    screenFixPageSubtitle: 'העלו צילומי מסך, בחרו פלטפורמה ייעודית, התאימו חיתוך או מסגרת לפי רצונכם והורידו את כולם מוכנים להעלאה.',
+    screenshotStudio: 'סטודיו צילומי מסך',
+    screenshotStudioDescription: 'התאמת צילומי מסך, חיתוך והמרה לגדלים המדויקים של חנויות תוספים, אפליקציות, Steam ו-Open Graph בקובץ ZIP אחד.',
+    screenshotStudioPageTitle: 'סטודיו צילומי מסך',
+    screenshotStudioPageSubtitle: 'העלו צילומי מסך, בחרו פלטפורמה ייעודית, התאימו חיתוך או מסגרת לפי רצונכם והורידו את כולם מוכנים להעלאה.',
 
     // Steps
     sfStep1Short: 'העלאה',
@@ -124,10 +124,10 @@ export const screenFixTranslations = {
     sfSomeFilesSkipped: (count: number) => `${count} קבצים דולגו כי לא היו תקינים או חרגו מגודל המקסימום.`,
   },
   en: {
-    screenFix: 'Screenshot Studio',
-    screenFixDescription: 'Resize, crop, and frame developer screenshots for Chrome Web Store, App Store, Google Play, Steam, and Open Graph in one ZIP.',
-    screenFixPageTitle: 'Screenshot Studio',
-    screenFixPageSubtitle: 'Upload your screenshots, choose target platforms, adjust crop or framing as needed, and download a ready-to-submit ZIP.',
+    screenshotStudio: 'Screenshot Studio',
+    screenshotStudioDescription: 'Resize, crop, and frame developer screenshots for Chrome Web Store, App Store, Google Play, Steam, and Open Graph in one ZIP.',
+    screenshotStudioPageTitle: 'Screenshot Studio',
+    screenshotStudioPageSubtitle: 'Upload your screenshots, choose target platforms, adjust crop or framing as needed, and download a ready-to-submit ZIP.',
 
     // Steps
     sfStep1Short: 'Upload',

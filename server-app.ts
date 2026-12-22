@@ -227,7 +227,7 @@ app.get("/api/getJmsSong", async (req, res) => {
   }
 });
 
-// Fix Checker Diagnostic Endpoints
+// Network Checker Diagnostic Endpoints
 app.get("/api/time", (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   res.setHeader("Pragma", "no-cache");

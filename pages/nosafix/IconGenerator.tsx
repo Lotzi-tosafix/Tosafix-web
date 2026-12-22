@@ -120,8 +120,8 @@ const triggerBlobDownload = (blob: Blob, filename: string) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-const IconFix: React.FC = () => {
-  useToolTracker('iconfix');
+const IconGenerator: React.FC = () => {
+  useToolTracker('icon-generator');
   const { language, isHebrew } = useLanguage();
   const t = translations[language];
 
@@ -715,8 +715,8 @@ const IconFix: React.FC = () => {
   return (
     <div className="py-8 px-4 sm:px-6 lg:px-8">
       <Helmet>
-        <title>{`${t.iconFixPageTitle} | ${t.nosafix}`}</title>
-        <meta name="description" content={t.iconFixDescription} />
+        <title>{`${t.iconGeneratorPageTitle} | ${t.nosafix}`}</title>
+        <meta name="description" content={t.iconGeneratorDescription} />
       </Helmet>
 
       <div className="max-w-5xl mx-auto space-y-6">
@@ -730,11 +730,11 @@ const IconFix: React.FC = () => {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-rubik text-text-dark dark:text-text-light">
               <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
-                {t.iconFixPageTitle}
+                {t.iconGeneratorPageTitle}
               </span>
             </h1>
             <p className="text-sm md:text-base text-text-dark/70 dark:text-text-light/70 max-w-2xl">
-              {t.iconFixPageSubtitle}
+              {t.iconGeneratorPageSubtitle}
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -748,7 +748,7 @@ const IconFix: React.FC = () => {
                 <span>{t.iconStartOver}</span>
               </button>
             )}
-            <ToolRating toolId="iconfix" />
+            <ToolRating toolId="icon-generator" />
           </div>
         </header>
 
@@ -823,7 +823,7 @@ const IconFix: React.FC = () => {
         <main className="glass-card rounded-3xl p-5 sm:p-8 border border-slate-200/80 dark:border-white/10 min-h-[420px]">
           <input
             ref={fileInputRef}
-            id="iconfix-file-input"
+            id="icon-generator-file-input"
             type="file"
             accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/*"
             hidden
@@ -875,7 +875,7 @@ const IconFix: React.FC = () => {
 
                 {!sourceFile ? (
                   <label
-                    htmlFor="iconfix-file-input"
+                    htmlFor="icon-generator-file-input"
                     className={`w-full min-h-[280px] sm:min-h-[320px] p-8 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
                       isDragging
                         ? 'border-primary bg-primary/10'
@@ -2031,4 +2031,4 @@ const IconFix: React.FC = () => {
   );
 };
 
-export default IconFix;
+export default IconGenerator;

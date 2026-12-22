@@ -23,12 +23,12 @@ import EdgeOpener from './pages/extensions/EdgeOpener';
 import NodeBBPlus from './pages/extensions/NodeBBPlus';
 import NotFound from './pages/NotFound';
 import BackToTopButton from './components/BackToTopButton';
-import Cutfix from './pages/nosafix/Cutfix';
+import BackgroundRemover from './pages/nosafix/BackgroundRemover';
 import LiveMusic from './pages/nosafix/LiveMusic';
-import FixChecker from './pages/nosafix/FixChecker';
-import QrFix from './pages/nosafix/QrFix';
-import IconFix from './pages/nosafix/IconFix';
-import ScreenFix from './pages/nosafix/ScreenFix';
+import NetworkChecker from './pages/nosafix/NetworkChecker';
+import QrGenerator from './pages/nosafix/QrGenerator';
+import IconGenerator from './pages/nosafix/IconGenerator';
+import ScreenshotStudio from './pages/nosafix/ScreenshotStudio';
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { MusicPlayerProvider } from './contexts/MusicPlayerContext';
@@ -103,12 +103,12 @@ function AppContent() {
           <Route path="/developers" element={<Developers />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
-          <Route path="/nosafix/fix-remover" element={<Cutfix />} />
+          <Route path="/nosafix/background-remover" element={<BackgroundRemover />} />
           <Route path="/nosafix/live-music" element={<LiveMusic />} />
-          <Route path="/nosafix/fix-checker" element={<FixChecker />} />
-          <Route path="/nosafix/qr-fix" element={<QrFix />} />
-          <Route path="/nosafix/icon-fix" element={<IconFix />} />
-          <Route path="/nosafix/screen-fix" element={<ScreenFix />} />
+          <Route path="/nosafix/network-checker" element={<NetworkChecker />} />
+          <Route path="/nosafix/qr-generator" element={<QrGenerator />} />
+          <Route path="/nosafix/icon-generator" element={<IconGenerator />} />
+          <Route path="/nosafix/screenshot-studio" element={<ScreenshotStudio />} />
           <Route path="/extensions/notiforum" element={<NotiForum />} />
           <Route path="/extensions/yamina" element={<Yamina />} />
           <Route path="/extensions/gfd" element={<GFD />} />

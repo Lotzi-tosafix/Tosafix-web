@@ -46,12 +46,12 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     { title: t.edgeOpenerName, description: t.edgeOpenerGridDesc, path: '/extensions/edgeopener', category: t.extensions },
 
     // Tools
-    { title: t.cutfix, description: t.cutfixDescription, path: '/nosafix/fix-remover', category: t.nosafix },
+    { title: t.backgroundRemover, description: t.backgroundRemoverDescription, path: '/nosafix/background-remover', category: t.nosafix },
     { title: t.liveMusic, description: t.liveMusicDescription, path: '/nosafix/live-music', category: t.nosafix },
-    { title: t.fixChecker, description: t.fixCheckerDescription, path: '/nosafix/fix-checker', category: t.nosafix },
-    { title: t.qrFix, description: t.qrFixDescription, path: '/nosafix/qr-fix', category: t.nosafix },
-    { title: t.iconFix, description: t.iconFixDescription, path: '/nosafix/icon-fix', category: t.nosafix },
-    { title: t.screenFix, description: t.screenFixDescription, path: '/nosafix/screen-fix', category: t.nosafix },
+    { title: t.networkChecker, description: t.networkCheckerDescription, path: '/nosafix/network-checker', category: t.nosafix },
+    { title: t.qrGenerator, description: t.qrGeneratorDescription, path: '/nosafix/qr-generator', category: t.nosafix },
+    { title: t.iconGenerator, description: t.iconGeneratorDescription, path: '/nosafix/icon-generator', category: t.nosafix },
+    { title: t.screenshotStudio, description: t.screenshotStudioDescription, path: '/nosafix/screenshot-studio', category: t.nosafix },
   ];
 
   // Filter logic
